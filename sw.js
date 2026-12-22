@@ -2,7 +2,7 @@
    Everything the app needs is saved on the device at install, so it runs with no signal.
    Change CACHE whenever any file below changes: that is what sends the update to phones. */
 const PREFIX = "zoning-envelope-";
-const CACHE = PREFIX + "v22.1";
+const CACHE = PREFIX + "v23.1";
 const ASSETS = [
   "./",
   "./index.html",
