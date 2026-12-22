@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Zoning Envelope Calculator — Banji Awosika Architect P.C.</title>
+<meta name="description" content="NYC zoning envelope for new buildings — maximum floor area, lot coverage, yards, height and density, sourced from the current Zoning Resolution (Art. II Ch. 3, amended 12/5/2024)." />
+<meta name="theme-color" content="#16202b" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#f6f5f0;--sheet:#fff;--ink:#16202b;--ink-soft:#46535f;
+    --line:#cfd6dc;--line-soft:#e4e8ec;--blue:#1f4e79;--blue-soft:#eaf0f6;
+    --accent:#c8502f;--accent-soft:#f7e9e3;--flag:#9a6a00;--flag-soft:#fbf2dd;--ok:#2f6f4f;
+    --shadow:0 1px 0 rgba(22,32,43,.04),0 8px 28px -18px rgba(22,32,43,.45);--r:10px;
+  }
+  *{box-sizing:border-box}html,body{margin:0}
+  body{
+    background:linear-gradient(transparent 0 calc(100% - 1px),var(--line-soft) calc(100% - 1px)) 0 0/100% 28px,
+      linear-gradient(90deg,transparent 0 calc(100% - 1px),var(--line-soft) calc(100% - 1px)) 0 0/28px 100%,var(--paper);
+    color:var(--ink);font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;padding:0 0 64px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+  header.titleblock{border-bottom:2px solid var(--ink);background:var(--sheet)}
+  .tb-inner{display:flex;align-items:stretch;flex-wrap:wrap}
+  .tb-cell{padding:10px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+  .tb-cell:last-child{border-right:0}
+  .tb-firm{flex:1 1 280px}.tb-firm .nm{font-weight:600;letter-spacing:.02em}.tb-firm .sub{font-size:12px;color:var(--ink-soft)}
+  .tb-title{flex:2 1 360px}
+  .tb-title .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--blue);font-weight:600}
+  .tb-title h1{font-family:"Saira Condensed",sans-serif;font-weight:700;text-transform:uppercase;font-size:26px;line-height:1;margin:2px 0 0}
+  .tb-sheet{flex:0 0 auto;text-align:right;align-items:flex-end}
+  .tb-sheet .lbl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
+  .tb-sheet .val{font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:22px}
+  .grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:22px;margin-top:24px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--sheet);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  .panel>.phead{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line)}
+  .phead .idx{font-family:"Saira Condensed",sans-serif;font-weight:700;color:var(--blue);font-size:13px;letter-spacing:.1em}
+  .phead h2{font-family:"Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:15px;margin:0}
+  .pbody{padding:16px}
+  label.field{display:block;margin-bottom:13px}
+  label.field>.lab{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-bottom:5px}
+  .lab .hint{letter-spacing:0;text-transform:none;color:var(--blue);font-weight:500;cursor:help;border-bottom:1px dotted var(--blue)}
+  input,select{width:100%;font-family:inherit;font-size:15px;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:7px;padding:9px 11px}
+  input.mono{font-family:"IBM Plex Mono",monospace}
+  input:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex-wrap:wrap}
+  .seg button{flex:1 1 auto;border:0;background:var(--sheet);padding:8px 6px;font-family:inherit;font-size:12.5px;color:var(--ink-soft);cursor:pointer;border-right:1px solid var(--line);min-width:60px}
+  .seg button:last-child{border-right:0}
+  .seg button[aria-pressed="true"]{background:var(--blue);color:#fff;font-weight:600}
+  .toggle{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;cursor:pointer}
+  .toggle input{width:auto;margin-top:3px;flex:0 0 auto}.toggle .tt{font-weight:600;font-size:14px}.toggle .td{font-size:12px;color:var(--ink-soft)}
+  .stackblock{border:1px solid var(--blue);border-radius:8px;padding:12px;margin-bottom:13px;background:var(--blue-soft)}
+  .sb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .sb-title{font-family:"Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:14px;color:var(--blue)}
+  .sb-toggle{font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:5px;cursor:pointer}
+  .sb-note{font-size:12px;color:var(--ink-soft);margin:0 0 10px}
+  .frow{display:grid;grid-template-columns:1fr .62fr .62fr .85fr .5fr auto;gap:4px;align-items:center;margin-bottom:5px}
+  .frow input{font-size:12px;padding:5px 7px;border:1px solid var(--line);border-radius:5px;width:100%;font-family:"IBM Plex Mono",monospace}
+  .frow .fx{border:none;background:transparent;color:var(--accent);cursor:pointer;font-size:16px;padding:0 4px;line-height:1}
+  .frow .fhdr{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
+  .ftotals{font-size:12.5px;font-family:"IBM Plex Mono",monospace;background:var(--blue-soft);border:1px solid var(--line);border-radius:7px;padding:9px 11px;margin-top:8px;line-height:1.6}
+  .ftotals .over{color:var(--accent);font-weight:600}.ftotals .ok{color:#0a7d52;font-weight:600}
+  .phead{position:relative}
+  .resetbtn{margin-left:auto;font-family:"Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;font-weight:600;font-size:12px;padding:5px 11px;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:6px;cursor:pointer}
+  .resetbtn:hover{background:var(--accent);color:#fff}
+  details.params{margin-top:6px;border-top:1px dashed var(--line);padding-top:12px}
+  details.params>summary{cursor:pointer;font-family:"Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:13px;color:var(--blue);list-style:none}
+  details.params>summary::-webkit-details-marker{display:none}
+  details.params>summary::before{content:"▸ ";color:var(--blue)}details.params[open]>summary::before{content:"▾ "}
+  .params .note{font-size:12px;color:var(--ink-soft);margin:8px 0 12px}
+  .pgrp{margin:14px 0 4px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:700;border-bottom:1px solid var(--line-soft);padding-bottom:3px}
+  .summary{background:var(--ink);color:#eef2f5;border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden}
+  .summary::after{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.14);border-radius:6px;pointer-events:none}
+  .summary .scap{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#9fb2c0}
+  .summary .hero{font-family:"Saira Condensed",sans-serif;font-weight:700;line-height:.95;margin:4px 0 0;font-size:clamp(38px,8vw,60px);color:#fff}
+  .summary .hero .u{font-size:.34em;color:#9fb2c0;letter-spacing:.04em;margin-left:6px}
+  .summary .heroaccent{color:#ff8c66}
+  .summary .srow{display:flex;flex-wrap:wrap;gap:18px 30px;margin-top:16px;position:relative;z-index:1}
+  .summary .sitem .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9fb2c0}
+  .summary .sitem .v{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:600;color:#fff}
+  .summary .ctx{margin-top:14px;font-size:12px;color:#9fb2c0;position:relative;z-index:1}.summary .ctx b{color:#cfe0ec;font-weight:600}
+  .results{margin-top:18px}
+  .resline{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:baseline;padding:11px 2px;border-bottom:1px solid var(--line-soft)}
+  .resline .rl-name{font-weight:600}.resline .rl-meta{font-size:11.5px;color:var(--ink-soft)}.resline .rl-meta a{color:var(--blue)}
+  .resline .rl-v{font-family:"IBM Plex Mono",monospace;font-size:17px;font-weight:600;text-align:right;white-space:nowrap}
+  .resline .rl-sub{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-soft);text-align:right}
+  .chip{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:2px 7px;border-radius:20px;vertical-align:middle}
+  .chip.calc{background:var(--blue-soft);color:var(--blue)}.chip.verify{background:var(--flag-soft);color:var(--flag)}.chip.warn{background:var(--accent-soft);color:var(--accent)}
+  .diagram{margin-top:18px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(transparent 0 calc(100% - 1px),var(--line-soft) calc(100% - 1px)) 0 0/100% 20px,linear-gradient(90deg,transparent 0 calc(100% - 1px),var(--line-soft) calc(100% - 1px)) 0 0/20px 100%,var(--sheet)}
+  .diagram .dcap{font-family:"Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--blue);font-weight:600;padding:9px 14px;border-bottom:1px solid var(--line)}
+  .diagram svg{display:block;width:100%;height:auto}
+  .parknote{margin-top:16px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px;padding:12px 14px;background:var(--sheet)}
+  .parknote .pn-h{font-family:"Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:13px;color:var(--blue)}
+  .parknote .pn-b{font-size:13px;color:var(--ink-soft);margin-top:3px}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .btn{font-family:"Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:14px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:10px 16px;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink)}.btn.ghost:hover{background:var(--blue-soft)}
+  .disclaimer{margin-top:22px;font-size:12px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:12px;line-height:1.6}.disclaimer b{color:var(--ink)}
+  .saved{font-size:12px;color:var(--ok);margin-top:8px;min-height:16px}
+  .rev-strip{margin-top:14px;background:var(--blue-soft);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px;padding:9px 13px;font-size:12.5px;color:var(--ink-soft)}
+  .rev-strip strong{color:var(--blue);font-family:"Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em}
+  .empty{color:var(--ink-soft);text-align:center;padding:40px 10px;font-size:14px}
+  @media print{body{background:#fff;padding:0}.noprint{display:none!important}.grid{display:block}.panel{box-shadow:none;border:none;page-break-inside:auto}
+    .panel>.phead{display:none}.pbody{padding:0}
+    #resultsWrap{display:block}
+    .sheethead{display:grid!important}.sheetfoot{display:block!important}
+    .summary{background:#fff;color:#000;border:2px solid #000;page-break-inside:avoid}.summary .hero,.summary .sitem .v{color:#000}.summary .heroaccent{color:#000;text-decoration:underline}
+    .summary .scap,.summary .sitem .k,.summary .ctx{color:#333}
+    .diagram{page-break-inside:avoid}.line{page-break-inside:avoid}.parknote{page-break-inside:avoid}
+    @page{margin:0.5in}}
+  .sheethead{display:none;grid-template-columns:1fr auto;gap:6px 14px;align-items:end;border-bottom:2px solid #16202b;padding-bottom:8px;margin-bottom:12px}
+  .sh-firm{font-size:10px;line-height:1.4;color:#16202b}.sh-firm b{font-family:"Saira Condensed",sans-serif;letter-spacing:.04em;font-size:12px}
+  .sh-meta{text-align:right}.sh-proj{font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:#16202b}
+  .sh-sub{font-size:10px;color:#46535f;font-family:"IBM Plex Mono",monospace}
+  .sh-title{grid-column:1/-1;font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#1f4e79;border-top:1px solid var(--line);padding-top:6px}
+  .sheetfoot{display:none;margin-top:14px;padding-top:8px;border-top:1px solid #16202b;font-size:9px;line-height:1.5;color:#46535f}
+</style>
+</head>
+<body>
+<header class="titleblock"><div class="wrap"><div class="tb-inner">
+  <div class="tb-cell tb-firm"><div class="nm">Banji Awosika Architect P.C.</div><div class="sub">Olabanji Awosika, R.A. · Jamaica, Queens, NY</div></div>
+  <div class="tb-cell tb-title"><div class="eyebrow">Zoning Analysis · New Building</div><h1>Zoning Envelope Calculator</h1></div>
+  <div class="tb-cell tb-sheet"><div class="lbl">Revision</div><div class="val">REV 19</div></div>
+</div></div></header>
+
+<div class="wrap"><div class="rev-strip">
+  <strong>Rev 19 · </strong>axonometric massing diagram — isometric exterior view of the proposed building on the lot (stepped floors read in 3D, dashed buildable footprint on the ground plane, height dimension, FRONT/STREET cue). Plus the proposed building model — enter each floor as width × depth and/or area (W×D auto-computes the area); the Proposed plan uses the ground floor’s true W×D, the section draws every floor at its own depth, and a “Proposed building — checked against the maximums” block reports FA, FAR, footprint, coverage, units, height and envelope fit as OK/OVER. Save/load now keeps your floors.
+</div></div>
+
+<div class="wrap"><div class="grid">
+  <section class="panel noprint" aria-label="Inputs">
+    <div class="phead"><span class="idx">01</span><h2>Lot, District &amp; Building</h2><button type="button" id="resetTop" class="resetbtn">Reset all</button></div>
+    <div class="pbody">
+      <label class="field"><span class="lab">Zoning District</span><select id="district"></select></label>
+      <label class="field"><span class="lab">Lot Area <span class="hint" title="Total zoning-lot area in square feet, from your survey.">sq ft</span></span>
+        <input id="lotArea" class="mono" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 2503" /></label>
+      <div class="row2">
+        <label class="field"><span class="lab">Lot Width (ft)</span><input id="lotWidth" class="mono" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 25" /></label>
+        <label class="field"><span class="lab">Lot Depth (ft)</span><input id="lotDepth" class="mono" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 100" /></label>
+      </div>
+      <label class="field"><span class="lab">Building Configuration <span class="hint" title="Drives side yards, rear yard and minimum lot size. §23-332/335, §23-342, §23-11/12.">§23-33 / §23-34</span></span>
+        <div class="seg" id="config" role="group" aria-label="Building configuration">
+          <button type="button" data-v="detached" aria-pressed="true">Detached</button>
+          <button type="button" data-v="semi" aria-pressed="false">Semi-detached</button>
+          <button type="button" data-v="zero" aria-pressed="false">Zero lot line</button>
+          <button type="button" data-v="attached" aria-pressed="false">Attached / row</button>
+          <button type="button" data-v="multi" aria-pressed="false">Multifamily</button>
+        </div></label>
+      <label class="field"><span class="lab">Lot Type</span>
+        <div class="seg" id="lotType" role="group" aria-label="Lot type">
+          <button type="button" data-v="interior" aria-pressed="true">Interior</button>
+          <button type="button" data-v="corner" aria-pressed="false">Corner</button>
+          <button type="button" data-v="through" aria-pressed="false">Through</button>
+        </div></label>
+      <label class="field"><span class="lab">Street Frontage <span class="hint" title="Wide street = 75 ft or wider. Affects FAR and height in some districts.">wide / narrow</span></span>
+        <div class="seg" id="streetType" role="group" aria-label="Street type">
+          <button type="button" data-v="wide" aria-pressed="true">Wide (≥75′)</button>
+          <button type="button" data-v="narrow" aria-pressed="false">Narrow (&lt;75′)</button>
+        </div></label>
+      <label class="toggle"><input type="checkbox" id="qual" />
+        <span><span class="tt">Qualifying affordable / senior housing</span><span class="td"> Switches FAR and height to the qualifying column (R6+ affordable/senior; R1–R5 qualifying residential site). §23-21 / §23-22.</span></span></label>
+      <label class="toggle"><input type="checkbox" id="overlay" />
+        <span><span class="tt">Commercial overlay (C1 / C2)</span><span class="td"> Adds ground-floor commercial FAR: 1.0 in R1–R5, 2.0 in R6–R10.</span></span></label>
+      <label class="toggle"><input type="checkbox" id="narrow1961" />
+        <span><span class="tt">Existing narrow lot (pre-1961) — §23-334</span><span class="td"> Lot narrower than the §23-11 minimum and unchanged since 12/15/1961: reduces required side yard by 4″/ft of deficiency (3 ft floor) and neighbour distance by 6″/ft.</span></span></label>
+      <label class="toggle"><input type="checkbox" id="shallow1961" />
+        <span><span class="tt">Shallow interior lot (pre-1961) — §23-342 / §23-363</span><span class="td"> Interior lot less than 95 ft deep, condition existing 12/15/1961 and unchanged: reduces the rear yard by 6″ per ft under 95 ft, and raises max lot coverage by 1% per 5 ft under 95 ft (cap 90%).</span></span></label>
+
+      <details class="params" id="siteplan"><summary>Site plan / irregular lot</summary>
+        <p class="note">For non-rectangular lots. Upload your plan, then define the boundary by coordinates, by survey bearings, or by tracing on the plan. The computed area drives the envelope above. <span class="chip verify" style="margin-left:4px">v2</span></p>
+        <label class="field"><span class="lab">Site plan underlay (image or PDF)</span>
+          <input id="planImg" type="file" accept="image/*,application/pdf,.pdf" style="padding:7px" /></label>
+
+        <label class="field"><span class="lab">Boundary input method</span>
+          <div class="seg" id="boundaryMode" role="group" aria-label="Boundary input method">
+            <button type="button" data-v="coords" aria-pressed="true">Coordinates</button>
+            <button type="button" data-v="bearing" aria-pressed="false">Bearing + dist.</button>
+            <button type="button" data-v="trace" aria-pressed="false">Trace on plan</button>
+          </div></label>
+
+        <div id="mode_coords">
+          <label class="field"><span class="lab">Lot boundary — coordinates (ft) <span class="hint" title="One vertex per line as: x,y (feet). Go around the boundary in order. 3+ points compute the true area by the shoelace method.">x,y per line</span></span>
+            <textarea id="polyCoords" class="mono" rows="5" placeholder="0,0&#10;25.03,0&#10;25.03,95.08&#10;0,95.08" style="width:100%;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:9px 11px;resize:vertical"></textarea></label>
+        </div>
+
+        <div id="mode_bearing" style="display:none">
+          <label class="field"><span class="lab">Lot boundary — bearings <span class="hint" title="One leg per line as a quadrant bearing then distance, e.g. N87E 25.03 or S 3-30 E 95.08. Minutes optional (deg-min). Starts at 0,0 and chains leg to leg; closure error is reported.">bearing distance</span></span>
+            <textarea id="bearingCoords" class="mono" rows="5" placeholder="N87E 25.03&#10;S3E 95.08&#10;S87W 25.03&#10;N3W 95.08" style="width:100%;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:9px 11px;resize:vertical"></textarea></label>
+          <div id="closureMsg" class="saved" style="color:var(--ink-soft)"></div>
+        </div>
+
+        <div id="mode_trace" style="display:none">
+          <p class="note" style="margin-top:0">Trace beta — opens a large full-screen view. <b>1)</b> Set scale: click two points a known distance apart, enter that distance. <b>2)</b> Trace each corner in order. <b>3)</b> Apply. Works with image or PDF uploads.</p>
+          <div id="traceHost" style="font-size:13px;color:var(--ink-soft)">Upload a site plan image above to enable tracing.</div>
+        </div>
+
+        <div id="edgeRolesWrap" style="display:none">
+          <div class="pgrp">Edge roles — which boundary faces what <span class="hint" title="Assign each lot edge a yard type. The buildable envelope is the lot inset by each edge's yard (front/side/rear from the district, party-wall = 0). Edges are numbered in boundary order; F/S/R/P also mark them on the diagram.">for the buildable inset</span></div>
+          <div id="edgeRoles" style="display:grid;grid-template-columns:1fr 1fr;gap:5px"></div>
+        </div>
+
+        <div class="row2">
+          <label class="field"><span class="lab">Min. dist. between bldgs (ft) <span class="hint" title="Required open distance to a building on an adjacent lot — §23-371.">§23-371</span></span>
+            <input id="distBldg" class="mono" type="number" step="0.5" min="0" placeholder="e.g. 8"></label>
+          <label class="field"><span class="lab">Extra setback to existing (ft)</span>
+            <input id="setExist" class="mono" type="number" step="0.5" min="0" placeholder="optional"></label>
+        </div>
+      </details>
+
+      <details class="params"><summary>Parameters — review &amp; override</summary>
+        <p class="note">Auto-filled from the current Zoning Resolution (Art. II Ch. 3, amended 12/5/2024). <b>You are Applicant of Record</b> — confirm each value and override for special districts, overlays, or irregular conditions.</p>
+        <div class="pgrp">Floor area &amp; density</div>
+        <div class="row2"><label class="field"><span class="lab">FAR (active)</span><input id="p_far" class="mono" type="number" step="0.01" min="0"></label>
+          <label class="field"><span class="lab">Comm. overlay FAR</span><input id="p_cfar" class="mono" type="number" step="0.1" min="0"></label></div>
+        <label class="field"><span class="lab">Dwelling-unit factor</span><input id="p_du" class="mono" type="number" step="1" min="0"></label>
+        <div class="pgrp">Lot coverage</div>
+        <div class="row2"><label class="field"><span class="lab">Interior cov. %</span><input id="p_covInt" class="mono" type="number" step="1" min="0" max="100"></label>
+          <label class="field"><span class="lab">Corner cov. %</span><input id="p_covCor" class="mono" type="number" step="1" min="0" max="100"></label></div>
+        <div class="pgrp">Required yards (ft)</div>
+        <div class="row3"><label class="field"><span class="lab">Front</span><input id="p_front" class="mono" type="number" step="0.5" min="0"></label>
+          <label class="field"><span class="lab">Side (each)</span><input id="p_side" class="mono" type="number" step="0.5" min="0"></label>
+          <label class="field"><span class="lab">Rear</span><input id="p_rear" class="mono" type="number" step="0.5" min="0"></label></div>
+        <div class="pgrp">Height envelope</div>
+        <div class="row2"><label class="field"><span class="lab">Max base ht (ft)</span><input id="p_baseH" class="mono" type="number" step="1" min="0"></label>
+          <label class="field"><span class="lab">Max bldg ht (ft)</span><input id="p_maxH" class="mono" type="number" step="1" min="0"></label></div>
+        <div class="pgrp">Parking — City of Yes zone</div>
+        <div class="seg" id="parkZone" role="group" aria-label="Parking zone">
+          <button type="button" data-v="1" aria-pressed="false">Zone 1 · none</button>
+          <button type="button" data-v="2" aria-pressed="true">Zone 2 · reduced</button>
+          <button type="button" data-v="3" aria-pressed="false">Zone 3 · standard</button>
+        </div>
+      </details>
+
+      <div class="stackblock" id="stackblock">
+        <div class="sb-head">
+          <span class="sb-title">Floors &amp; massing</span>
+          <label class="sb-toggle"><input type="checkbox" id="showStack" checked> show section</label>
+        </div>
+        <div class="row2">
+          <label class="field"><span class="lab">Floor-to-floor (ft)</span><input id="f2f" class="mono" type="number" step="0.5" min="0" value="10"></label>
+          <label class="field"><span class="lab">Floor thickness (ft) <span class="hint" title="Thickness of the physical floor assembly (slab/joists + finishes). Drawn as a band at each level in the section; clear ceiling height = floor-to-floor − this.">slab</span></span><input id="slab" class="mono" type="number" step="0.25" min="0" value="1"></label>
+        </div>
+
+        <div id="manualMode">
+          <p class="sb-note">Enter each floor's zoning floor area and units. The <b>ground floor</b> (first row) sets the proposed footprint drawn on the plan; the running total is checked against the calculator's max above. Cellar/basement area counts toward gross but toward zoning only if it's a basement (set in Cellar / basement below).</p>
+          <div id="floorRows"></div>
+          <button type="button" class="btn ghost" id="addFloor" style="padding:6px 12px;font-size:12px;margin-bottom:8px">+ Add floor</button>
+          <div class="row2">
+            <label class="field"><span class="lab">Cellar / basement area (sq ft) <span class="hint" title="Counts toward gross floor area. Counts toward zoning floor area only if the lowest level is a basement (per the cellar/basement determination below).">lower level</span></span><input id="cellArea" class="mono" type="number" step="1" min="0" placeholder="e.g. 933"></label>
+            <label class="field"><span class="lab">Cellar height (ft) <span class="hint" title="How tall to draw the cellar/basement band in the section, below grade. Independent of the floor-to-ceiling used for the cellar-vs-basement determination.">for section</span></span><input id="cellSectH" class="mono" type="number" step="0.5" min="0" placeholder="e.g. 9"></label>
+          </div>
+          <div id="floorTotals" class="ftotals"></div>
+        </div>
+
+        <label class="toggle" style="margin-bottom:0;margin-top:10px"><input type="checkbox" id="roundWhole" />
+          <span><span class="tt">Whole-number dimensions</span><span class="td"> Rounds floors and wall dimensions to whole feet. Areas and FAR stay decimal.</span></span></label>
+      </div>
+
+      <details class="params" id="massing"><summary>Cellar / basement &amp; parking</summary>
+        <p class="note">Determines whether the lowest level counts toward floor area, and computes required parking. <span class="chip verify" style="margin-left:4px">review</span></p>
+
+        <div class="pgrp">Lowest level — cellar vs basement</div>
+        <div class="row2">
+          <label class="field"><span class="lab">Floor-to-ceiling (ft)</span><input id="cellH" class="mono" type="number" step="0.1" min="0" placeholder="e.g. 9"></label>
+          <label class="field"><span class="lab">Height above curb level (ft) <span class="hint" title="Vertical distance the lowest level's ceiling sits above curb level (or base plane). If more than half the level's height is below curb level it is a cellar (excluded from floor area); half or more above makes it a basement (counts).">to base plane</span></span><input id="cellAbove" class="mono" type="number" step="0.1" placeholder="e.g. 4"></label>
+        </div>
+
+        <div class="pgrp">Parking — unit mix (§25-222 / §25-232)</div>
+        <div class="row2">
+          <label class="field"><span class="lab">Dwelling units <span class="hint" title="Auto-fills from the density result for multifamily; enter directly for 1–2 family.">total</span></span><input id="pkUnits" class="mono" type="number" step="1" min="0" placeholder="auto"></label>
+          <label class="field"><span class="lab">…affordable</span><input id="pkAff" class="mono" type="number" step="1" min="0" placeholder="0"></label>
+        </div>
+        <div class="row2">
+          <label class="field"><span class="lab">…senior</span><input id="pkSr" class="mono" type="number" step="1" min="0" placeholder="0"></label>
+          <label class="field"><span class="lab">…ADU</span><input id="pkAdu" class="mono" type="number" step="1" min="0" placeholder="0"></label>
+        </div>
+      </details>
+
+      <details class="params" id="projinfo"><summary>Project info (for the printed sheet)</summary>
+        <p class="note">Fills the title block on the printed analysis sheet. All optional.</p>
+        <label class="field"><span class="lab">Project</span><input id="pjName" type="text" placeholder="e.g. 87-79 111th Street, Queens"></label>
+        <div class="row2">
+          <label class="field"><span class="lab">Block</span><input id="pjBlock" type="text" placeholder="9301"></label>
+          <label class="field"><span class="lab">Lot</span><input id="pjLot" type="text" placeholder="95"></label>
+        </div>
+        <div class="row2">
+          <label class="field"><span class="lab">Prepared by</span><input id="pjBy" type="text" placeholder="B. Awosika, R.A."></label>
+          <label class="field"><span class="lab">Sheet ref</span><input id="pjSheet" type="text" placeholder="Z-002"></label>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section aria-label="Results" id="resultsWrap">
+    <div class="panel"><div class="phead"><span class="idx">02</span><h2>Maximum Envelope — New Building</h2></div>
+      <div class="pbody" id="results"><div class="empty">Enter a lot area and district to generate the maximum buildable envelope.</div></div>
+    </div>
+  </section>
+</div></div>
+
+<script>
+/* ============================================================================
+   DISTRICT DATA — sourced from NYC Zoning Resolution, Article II, Chapter 3,
+   as amended 12/5/2024 (City of Yes for Housing Opportunity).
+   FAR §23-21/§23-22 · front yard §23-321 · side §23-332/335 · rear §23-342 ·
+   coverage §23-361/362 · height §23-421/422/424/432 · density §23-52.
+   cls: low = R1–R5, mid = R6–R12.  Heights flagged for review (§23-432 has
+   street-proximity variants and is the most nuanced table).
+   ============================================================================ */
+const DUF=680;
+// low: [farS, farQ, front, minA(det/zero), minW, cov12 ('yard' or %), maxBldgStd, maxBldgQual]
+// mid: {farS,farQ,sky,eligMax, minBase,baseStd,bldgStd,baseQual,bldgQual}
+const LOW={
+ "R1-1":[0.75,1.00,20,7125,75,40,35,35], "R1-2":[0.75,1.00,20,4750,50,40,35,35], "R1-2A":[0.75,1.00,20,4750,50,40,35,35],
+ "R2":[0.75,1.00,15,2850,30,40,35,35], "R2A":[0.75,1.00,15,2850,30,40,35,35], "R2X":[1.00,1.00,15,2850,30,'yard',35,35],
+ "R3-1":[0.75,1.00,15,2850,30,50,35,35], "R3-2":[0.75,1.00,15,2850,30,50,35,35],
+ "R3A":[0.75,1.00,10,2375,25,'yard',35,35], "R3X":[0.75,1.00,10,2850,30,'yard',35,35],
+ "R4":[1.00,1.50,10,2850,30,60,35,45], "R4-1":[1.00,1.50,10,2375,25,60,35,45], "R4A":[1.00,1.50,10,2375,25,60,35,45], "R4B":[1.00,1.50,5,2375,25,60,25,45],
+ "R5":[1.50,2.00,10,2850,30,60,45,55], "R5A":[1.50,2.00,10,2375,25,60,45,55], "R5B":[1.50,2.00,5,2375,25,60,35,55], "R5D":[2.00,2.00,5,2375,25,60,45,55]
+};
+const MID={
+ "R6":{farS:2.20,farQ:3.90,sky:true,eligMax:125},
+ "R6A":{farS:3.00,farQ:3.90,minBase:40,baseStd:65,bldgStd:75,baseQual:65,bldgQual:85},
+ "R6B":{farS:2.00,farQ:2.40,minBase:30,baseStd:45,bldgStd:55,baseQual:45,bldgQual:65},
+ "R6D":{farS:2.50,farQ:3.00,minBase:30,baseStd:45,bldgStd:65,baseQual:55,bldgQual:75},
+ "R7-1":{farS:3.44,farQ:5.01,farSwide:4.00,sky:true,eligMax:155},
+ "R7-2":{farS:3.44,farQ:5.01,farSwide:4.00,sky:true,eligMax:155},
+ "R7A":{farS:4.00,farQ:5.01,minBase:40,baseStd:75,bldgStd:85,baseQual:85,bldgQual:95},
+ "R7B":{farS:3.00,farQ:3.90,minBase:40,baseStd:65,bldgStd:75,baseQual:65,bldgQual:85},
+ "R7D":{farS:4.66,farQ:5.60,minBase:60,baseStd:85,bldgStd:105,baseQual:95,bldgQual:115},
+ "R7X":{farS:5.00,farQ:6.00,minBase:60,baseStd:95,bldgStd:125,baseQual:105,bldgQual:135},
+ "R8":{farS:6.02,farQ:7.20,farSwide:7.20,farQwide:8.64,sky:true,eligMax:215},
+ "R8A":{farS:6.02,farQ:7.20,minBase:60,baseStd:95,bldgStd:125,baseQual:105,bldgQual:135},
+ "R8B":{farS:4.00,farQ:4.80,minBase:55,baseStd:65,bldgStd:75,baseQual:85,bldgQual:95},
+ "R8X":{farS:6.02,farQ:7.20,minBase:60,baseStd:95,bldgStd:155,baseQual:105,bldgQual:165},
+ "R9":{farS:7.52,farQ:9.02,sky:true,eligMax:285},
+ "R9A":{farS:7.52,farQ:9.02,minBase:60,baseStd:105,bldgStd:145,baseQual:135,bldgQual:155,narrowBase:95,narrowBldg:135},
+ "R9D":{farS:9.00,farQ:10.80,minBase:60,baseStd:125,bldgStd:175,baseQual:155,bldgQual:185},
+ "R9X":{farS:9.00,farQ:10.80,minBase:60,baseStd:125,bldgStd:175,baseQual:155,bldgQual:185,narrowBldg:165},
+ "R10":{farS:10.00,farQ:12.00,sky:true,eligMax:355},
+ "R10A":{farS:10.00,farQ:12.00,minBase:60,baseStd:155,bldgStd:215,baseQual:155,bldgQual:215,narrowBase:125,narrowBldg:185},
+ "R10X":{farS:10.00,farQ:12.00,minBase:60,baseStd:155,bldgStd:215,baseQual:155,bldgQual:215,narrowBase:125,narrowBldg:185},
+ "R11":{farS:12.00,farQ:15.00,minBase:60,baseStd:155,bldgStd:255,baseQual:155,bldgQual:255,eligMax:405},
+ "R12":{farS:15.00,farQ:18.00,minBase:60,baseStd:155,bldgStd:325,baseQual:155,bldgQual:325,eligMax:495}
+};
+const REF={
+ farLow:{t:"FAR — §23-21",u:"https://zr.planning.nyc.gov/article-ii/chapter-3#23-21"},
+ farMid:{t:"FAR — §23-22",u:"https://zr.planning.nyc.gov/article-ii/chapter-3#23-22"},
+ cov:{t:"Lot coverage — §23-361 / §23-362",u:"https://zr.planning.nyc.gov/article-ii/chapter-3#23-36"},
+ front:{t:"Front yard — §23-321 / §23-322",u:"https://zr.planning.nyc.gov/article-ii/chapter-3#23-32"},
+ side:{t:"Side yard — §23-332 / §23-335",u:"https://zr.planning.nyc.gov/article-ii/chapter-3#23-33"},
+ rear:{t:"Rear yard — §23-342",u:"https://zr.planning.nyc.gov/article-ii/chapter-3#23-34"},
+ hLow:{t:"Height — §23-421 / §23-422 / §23-424",u:"https://zr.planning.nyc.gov/article-ii/chapter-3#23-42"},
+ hMid:{t:"Height — §23-432 / §23-434",u:"https://zr.planning.nyc.gov/article-ii/chapter-3#23-43"},
+ sky:{t:"Sky exposure plane / height factor — §23-732",u:"https://zr.planning.nyc.gov/article-ii/chapter-3#23-73"},
+ du:{t:"Density — §23-52",u:"https://zr.planning.nyc.gov/article-ii/chapter-3#23-52"},
+ minLot:{t:"Min. lot area/width — §23-11 / §23-12",u:"https://zr.planning.nyc.gov/article-ii/chapter-3#23-10"},
+ park:{t:"Parking — City of Yes zones",u:"https://www.nyc.gov/site/planning/plans/city-of-yes/city-of-yes-housing-opportunity.page"}
+};
+
+const S={config:"detached",lotType:"interior",street:"wide",parkZone:"2",boundaryMode:"coords",edgeRoles:[],_edgeN:0,floors:[{label:"1st Floor",w:"",d:"",area:"",units:""},{label:"2nd Floor",w:"",d:"",area:"",units:""}]};
+const $=id=>document.getElementById(id);
+/* Parking ratios — §25-222 (Zone 2) and §25-232 (Zone 3). %=percent of units that need a space.
+   Zone 2: affordable/senior/ADU = 0%. waiver C = if computed spaces <= C, none required. */
+const PK2={
+ "R1":[100,0],"R1-1":[100,0],"R1-2":[100,0],"R1-2A":[100,0],"R2":[100,0],"R2A":[100,0],"R2X":[100,0],
+ "R3-1":[50,0],"R3A":[50,0],"R3X":[50,0],"R4-1":[50,0],"R4A":[50,0],"R4B":[50,0],"R5A":[50,0],
+ "R3-2":[35,5],"R4":[35,5],"R5":[35,10],"R5B":[25,10],"R5D":[25,10],
+ "R6":[25,15],"R7-1":[25,15],"R7-2":[25,15],"R6A":[25,15],"R6B":[25,15],"R6D":[25,15],
+ "R7A":[15,15],"R7B":[15,15],"R7D":[15,25],"R7X":[15,25],
+ "R8":[12,30],"R8A":[12,30],"R8B":[12,30],"R8X":[12,30],"R9":[12,40],"R9A":[12,40],"R9D":[12,40],"R9X":[12,40],
+ "R10":[12,50],"R10A":[12,50],"R10X":[12,50],"R11":[12,60],"R12":[12,75]
+};
+/* Zone 3: [standard%, affordable%, senior%, ADU%, waiver] */
+const PK3={
+ "R1":[100,50,10,0,0],"R1-1":[100,50,10,0,0],"R1-2":[100,50,10,0,0],"R1-2A":[100,50,10,0,0],"R2":[100,50,10,0,0],"R2A":[100,50,10,0,0],"R2X":[100,50,10,0,0],
+ "R3-1":[100,50,10,0,0],"R3A":[100,50,10,0,0],"R3X":[100,50,10,0,0],"R4-1":[100,50,10,0,0],"R4A":[100,50,10,0,0],"R4B":[100,50,10,0,0],"R5A":[100,50,10,0,0],
+ "R3-2":[50,50,10,0,1],"R4":[50,50,10,0,3],"R5":[50,25,10,0,5],"R5B":[50,25,10,0,5],"R5D":[50,25,10,0,5],
+ "R6":[50,25,10,0,10],"R6A":[50,25,10,0,10],"R6B":[50,25,10,0,10],"R6D":[50,25,10,0,10],
+ "R7-1":[50,12,10,0,10],"R7B":[50,12,10,0,10],"R7A":[50,12,10,0,15],"R7D":[50,12,10,0,15],"R7X":[50,12,10,0,15],"R7-2":[50,12,10,0,15],
+ "R8":[40,12,10,0,15],"R8A":[40,12,10,0,15],"R8B":[40,12,10,0,15],"R8X":[40,12,10,0,15],
+ "R9":[40,12,10,0,15],"R9A":[40,12,10,0,15],"R9D":[40,12,10,0,15],"R9X":[40,12,10,0,15],
+ "R10":[40,12,10,0,15],"R10A":[40,12,10,0,15],"R10X":[40,12,10,0,15],"R11":[40,12,10,0,15],"R12":[40,12,10,0,15]
+};
+const fmt=n=>isFinite(n)?Math.round(n).toLocaleString("en-US"):"—";
+const fmt1=n=>isFinite(n)?n.toLocaleString("en-US",{maximumFractionDigits:2}):"—";
+/* dimension formatter — honours the whole/decimal toggle (feet, decimal) */
+const fmtD=n=>{if(!isFinite(n))return"—";const whole=$("roundWhole")&&$("roundWhole").checked;return whole?Math.round(n).toLocaleString("en-US"):n.toLocaleString("en-US",{maximumFractionDigits:2});};
+const isLow=k=>!!LOW[k];
+/* Rear yard per §23-342: detached/zero-lot-line 20 ft (≤75 ft); semi/attached 30 ft if lot<40 ft wide else 20; multifamily traditional 30 ft. All flagged for review. */
+function rearYard(cfg,w){
+  if(cfg==="detached"||cfg==="zero") return 20;
+  if(cfg==="semi"||cfg==="attached") return (w>0&&w<40)?30:20;
+  return 30; // multifamily default
+}
+/* Shoelace area of a point array. */
+function shoelace(pts){let a=0;for(let i=0;i<pts.length;i++){const j=(i+1)%pts.length;a+=pts[i][0]*pts[j][1]-pts[j][0]*pts[i][1];}return Math.abs(a)/2;}
+function signedArea(p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1];}return s/2;}
+function inPoly(pt,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>pt[1])!=(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))c=!c;}return c;}
+function isConcave(p){const n=p.length;let sign=0;for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n],c=p[(i+2)%n];const cr=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(Math.abs(cr)<1e-9)continue;const s=cr>0?1:-1;if(sign===0)sign=s;else if(s!==sign)return true;}return false;}
+function lineX(l0,l1){const x1=l0.px,y1=l0.py,x2=l0.px+l0.dx,y2=l0.py+l0.dy,x3=l1.px,y3=l1.py,x4=l1.px+l1.dx,y4=l1.py+l1.dy;const den=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);if(Math.abs(den)<1e-9)return null;const t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/den;return [x1+t*(x2-x1),y1+t*(y2-y1)];}
+/* Inset each edge inward by depths[i]; intersect consecutive offset lines → buildable polygon. */
+function offsetPolygon(pts,depths){
+  const n=pts.length,ccw=signedArea(pts)>0,lines=[];
+  for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];let ex=b[0]-a[0],ey=b[1]-a[1];const L=Math.hypot(ex,ey);
+    if(L<1e-9){lines.push(null);continue;}ex/=L;ey/=L;let nx,ny;if(ccw){nx=-ey;ny=ex;}else{nx=ey;ny=-ex;}
+    const d=depths[i]||0;lines.push({px:a[0]+nx*d,py:a[1]+ny*d,dx:ex,dy:ey});}
+  const out=[];for(let i=0;i<n;i++){const l0=lines[(i-1+n)%n],l1=lines[i];if(!l0||!l1){out.push(pts[i]);continue;}const p=lineX(l0,l1);out.push(p||pts[i]);}
+  const a0=shoelace(pts),a1=shoelace(out);
+  const inside=out.every(v=>inPoly(v,pts)||inPoly([v[0]+0.02,v[1]],pts)||inPoly([v[0]-0.02,v[1]],pts));
+  const valid=a1>1&&a1<a0&&signedArea(out)*signedArea(pts)>0&&inside;
+  return {poly:out,area:a1,valid,approx:isConcave(pts)};
+}
+
+/* Parse a quadrant bearing like "N87E", "S 3-30 W", "N87.5E" → azimuth degrees from north (clockwise). */
+function bearingToAzimuth(tok){
+  const m=tok.replace(/\s+/g,"").match(/^([NS])(\d+(?:[.\-]\d+)?)([EW])$/i);
+  if(!m) return null;
+  const ns=m[1].toUpperCase(), ew=m[3].toUpperCase();
+  let deg; const part=m[2];
+  if(part.includes("-")){const [d,mm]=part.split("-").map(Number); deg=d+(mm||0)/60;} else deg=parseFloat(part);
+  if(!isFinite(deg)) return null;
+  if(ns==="N"&&ew==="E") return deg;
+  if(ns==="S"&&ew==="E") return 180-deg;
+  if(ns==="S"&&ew==="W") return 180+deg;
+  return 360-deg; // N..W
+}
+/* Parse bearing+distance legs → {pts, area, closure} or null. Lines: "N87E 25.03". */
+function parseBearings(){
+  const raw=($("bearingCoords").value||"").trim(); if(!raw) return null;
+  const legs=raw.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+  const pts=[[0,0]]; let x=0,y=0, ok=0;
+  for(const leg of legs){
+    const parts=leg.split(/\s+/);
+    const dist=parseFloat(parts[parts.length-1]);
+    const bearingTok=parts.slice(0,-1).join("");
+    const az=bearingToAzimuth(bearingTok);
+    if(az===null||!isFinite(dist)) continue;
+    const r=az*Math.PI/180;
+    x+=dist*Math.sin(r); y+=dist*Math.cos(r);
+    pts.push([+x.toFixed(3),+y.toFixed(3)]); ok++;
+  }
+  if(ok<3) return null;
+  const closure=Math.hypot(x,y);              // distance from last point back to start
+  const closed=pts.slice(0,-1);               // drop duplicate closing point for area
+  return {pts:closed,area:shoelace(closed),closure};
+}
+/* Active boundary polygon, from whichever mode is selected. Returns {pts,area,closure?} or null. */
+function parsePolygon(){
+  if(S.boundaryMode==="bearing") return parseBearings();
+  const raw=($("polyCoords").value||"").trim(); if(!raw) return null;
+  const pts=raw.split(/\n+/).map(l=>l.split(/[,\s]+/).map(Number)).filter(p=>p.length>=2&&isFinite(p[0])&&isFinite(p[1]));
+  if(pts.length<3) return null;
+  return {pts,area:shoelace(pts)};
+}
+
+/* Required parking spaces. units split into standard/affordable/senior/ADU. */
+function parkingCalc(k,zone,units,aff,sr,adu,lotArea,lotW,low,qual){
+  if(zone==="1") return {spaces:0,basis:"Zone 1 — none required (§25-21)",waivers:[]};
+  const std=Math.max(0,units-aff-sr-adu);
+  const waivers=[];
+  if(lotW>0&&lotW<=25) waivers.push("lot width ≤25 ft (if existing 12/5/2024) — §25-22/23");
+  if(low&&qual&&units<=75) waivers.push("qualifying R1–R5 site, ≤75 units");
+  if(zone==="2"){
+    const row=PK2[k]; if(!row) return {spaces:null,basis:"district not in §25-222 table",waivers};
+    const raw=std*row[0]/100;                  // affordable/senior/ADU = 0% in Zone 2
+    const spaces=Math.round(raw);
+    const waived=spaces<=row[1];
+    return {spaces:waived?0:spaces,raw,basis:`${row[0]}% × ${std} std units = ${raw.toFixed(2)}${waived?` ≤ ${row[1]} waiver → 0`:""} (§25-222)`,waivers,zeroByCount:waived,thr:row[1]};
+  }
+  const row=PK3[k]; if(!row) return {spaces:null,basis:"district not in §25-232 table",waivers};
+  let stdPct=row[0];
+  // lot-area reductions for R7+/R8+ (§25-232)
+  if(["R7-1","R7B","R7A","R7D","R7X"].includes(k)&&lotArea<=10000){stdPct=30;}
+  if(["R7-2","R7-3"].includes(k)){ if(lotArea<=10000){stdPct=0;} else if(lotArea<=15000){stdPct=30;} }
+  if(["R8","R8A","R8B","R8X","R9","R9A","R9D","R9X","R10","R10A","R10X","R11","R12"].includes(k)){ if(lotArea<=10000){stdPct=0;} else if(lotArea<=15000){stdPct=20;} }
+  const raw=std*stdPct/100 + aff*row[1]/100 + sr*row[2]/100 + adu*row[3]/100;
+  const spaces=Math.round(raw);
+  const waived=spaces<=row[4];
+  return {spaces:waived?0:spaces,raw,basis:`${stdPct}% std + ${row[1]}% aff + ${row[2]}% sr = ${raw.toFixed(2)}${waived?` ≤ ${row[4]} waiver → 0`:""} (§25-232)`,waivers,zeroByCount:waived,thr:row[4]};
+}
+
+/* Cellar vs basement: >50% of the level's height below curb level = cellar (excluded from FA). */
+function cellarCheck(h,aboveCurb){
+  if(!(h>0)) return null;
+  const below=h-aboveCurb;                       // portion below curb level
+  const pctBelow=Math.max(0,Math.min(100,below/h*100));
+  const cellar=pctBelow>50;
+  return {pctBelow,cellar,type:cellar?"Cellar":"Basement",countsFAR:!cellar};
+}
+
+(function(){const opt=k=>`<option value="${k}">${k}</option>`;
+  $("district").innerHTML='<option value="">— Select district —</option>'+
+    '<optgroup label="R1–R5 (low density)">'+Object.keys(LOW).map(opt).join("")+'</optgroup>'+
+    '<optgroup label="R6–R12 (medium/high density)">'+Object.keys(MID).map(opt).join("")+'</optgroup>';})();
+
+function wireSeg(id,key){$(id).querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+  $(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));
+  b.setAttribute("aria-pressed","true");S[key]=b.dataset.v;loadParams();compute();}));}
+wireSeg("config","config");wireSeg("lotType","lotType");wireSeg("streetType","street");wireSeg("parkZone","parkZone");
+
+/* ---- derive governing parameters for current selection ---- */
+function derive(){
+  const k=$("district").value; if(!k) return null;
+  const low=isLow(k), qual=$("qual").checked, wide=S.street==="wide", corner=S.lotType==="corner";
+  const cfg=S.config, multi=cfg==="multi";
+  // dwelling-unit applicability (§23-51/52): single-family, 1–2 family, or multiple-dwelling district
+  const singleFamD=/^R1($|-)|^R2/.test(k), oneTwoFamD=["R3-1","R3A","R3X","R4-1","R4A","R4B","R5A","R5B"].includes(k);
+  const famClass = singleFamD?"single":(oneTwoFamD?"oneTwo":"md");
+  let far, cov={int:null,cor:null}, front=0, side={each:0,count:0,note:""}, rear=0, base=0, bldg=0, hRef, hNote="", sky=false, eligMax=0, duApplies=(famClass==="md")||multi;
+
+  if(low){
+    const d=LOW[k];
+    far = qual ? d[1] : d[0];
+    front = d[2];
+    // coverage
+    if(multi){ cov={int:80,cor:100}; }
+    else if(d[5]==='yard'){ cov={int:null,cor:80}; }      // R2X/R3A/R3X interior governed by yards
+    else { cov={int:d[5],cor:80}; }
+    // side yard by config
+    if(cfg==="detached"){ side={each:k.startsWith("R1-")||k==="R1"?8:5,count:2,note:""}; }
+    else if(cfg==="semi"||cfg==="zero"){ side={each:5,count:1,note:"+ 8 ft open area to a neighbouring residence"}; }
+    else { side={each:0,count:0,note:"none required; 5 ft min if any open area provided"}; }
+    // rear yard by config (§23-342)
+    rear = rearYard(cfg,+$("lotWidth").value||0);
+    // height
+    base = qual ? (low&&["R5","R5A","R5B","R5D"].includes(k)?45:35) : 0;
+    bldg = qual ? d[7] : d[6];
+    hRef=REF.hLow; hNote=qual?"qualifying residential site / senior — §23-424":"basic envelope — §23-421 / §23-422";
+  } else {
+    const d=MID[k];
+    far = qual ? d.farQ : d.farS;
+    if(!qual && wide && d.farSwide) far=d.farSwide;
+    if(qual && wide && d.farQwide) far=d.farQwide;
+    front = 0;
+    cov = corner ? {int:null,cor:100} : {int:80,cor:null};
+    if(cfg==="detached") side={each:5,count:2,note:""};
+    else side={each:0,count:0,note:"none required; 5 ft min if any open area provided"};
+    rear = rearYard(cfg,+$("lotWidth").value||0);
+    if(d.sky){ sky=true; eligMax=d.eligMax; hRef=REF.sky;
+      hNote="Non-contextual: sky exposure plane / height factor (§23-732). Eligible-site max "+eligMax+" ft (§23-434)."; }
+    else {
+      const narrow = !wide;
+      base = qual ? (d.baseQual||d.baseStd) : (narrow&&d.narrowBase?d.narrowBase:d.baseStd);
+      bldg = qual ? (d.bldgQual||d.bldgStd) : (narrow&&d.narrowBldg?d.narrowBldg:d.bldgStd);
+      hRef=REF.hMid; hNote=(qual?"qualifying affordable/senior":"standard residences")+" · "+(wide?"wide":"narrow")+" street — §23-432";
+    }
+  }
+  // min lot (§23-11 / §23-12)
+  const det = ["detached","zero"].includes(cfg);
+  const minA = low ? (det?LOW[k][3]:1700) : (det?2375:1700);
+  const minW = low ? (det?LOW[k][4]:18)   : (det?25:18);
+
+  // §23-334 — existing narrow lot reduction (single/two-family, pre-1961)
+  const oneTwoFam = ["detached","semi","zero","attached"].includes(cfg);
+  const lotW = +$("lotWidth").value||0;
+  const minSide = side.each;                 // district basic side-yard minimum (5 ft, 8 ft in R1)
+  let sideA = side.count>0 ? side.each : 0;  // first side yard
+  let sideB = side.count===2 ? side.each : 0;// second side yard (detached only)
+  let narrowRed=null;
+  if($("narrow1961").checked && oneTwoFam && lotW>0 && lotW<minW && side.count>0){
+    const deficit = minW - lotW;
+    const totalBase = minSide*side.count;
+    const reducedTotal = totalBase - deficit*(4/12);   // 4 in per ft of deficiency, off the TOTAL
+    if(side.count===2){
+      sideA = minSide;                                  // one side keeps the district minimum
+      sideB = Math.max(3, reducedTotal - minSide);      // other side absorbs the reduction, 3 ft floor
+    } else {
+      sideA = Math.max(3, minSide - deficit*(4/12));    // single side yard, 3 ft floor
+      sideB = 0;
+    }
+    const distBase = (+$("distBldg").value||0);
+    const distRed = distBase>0 ? Math.max(5, distBase - deficit*(6/12)) : 0; // 6 in/ft, 5 ft floor
+    narrowRed={deficit,distFrom:distBase,distTo:distRed,a:sideA,b:sideB};
+    side={each:sideA,count:side.count,note:`§23-334: one side held at ${fmt1(minSide)} ft min, other reduced to ${fmt1(sideB)} ft (lot ${fmt1(deficit)} ft below ${minW} ft min)`};
+  }
+  const totalSide = sideA + sideB;
+  const sideCount = side.count;
+
+  return {k,low,qual,multi,corner,famClass,far,cov,front,side,sideA,sideB,totalSide,sideCount,rear,base,bldg,sky,eligMax,hRef,hNote,duApplies,minA,minW,narrowRed};
+}
+
+function loadParams(){
+  const D=derive(); if(!D) return;
+  $("p_far").value=D.far;
+  $("p_cfar").value = D.low?1.0:2.0;
+  $("p_du").value = D.duApplies?DUF:"";
+  $("p_covInt").value = D.cov.int!=null?D.cov.int:"";
+  $("p_covCor").value = D.cov.cor!=null?D.cov.cor:"";
+  $("p_front").value=D.front; $("p_side").value=D.side.each; $("p_rear").value=D.rear;
+  $("p_baseH").value=D.base||""; $("p_maxH").value=D.bldg||"";
+}
+
+function num(id){const v=parseFloat($(id).value);return isFinite(v)?v:0;}
+function compute(){
+  const D=derive(); if(!D){$("results").innerHTML='<div class="empty">Enter a lot area and district to generate the maximum buildable envelope.</div>';return;}
+  const out=$("results");
+  const poly=parsePolygon();
+  if((poly?poly.pts.length:0)!==S._edgeN) buildEdgeRoles();
+  if(poly){ $("lotArea").value=Math.round(poly.area*10)/10; }   // polygon overrides area
+  const area=num("lotArea");
+  if(!area){out.innerHTML='<div class="empty">Enter a lot area and district to generate the maximum buildable envelope.</div>';return;}
+  const far=num("p_far"), zfa=far*area;
+  const front=num("p_front"),baseH=num("p_baseH"),maxH=num("p_maxH");
+  const w=num("lotWidth"),dpth=num("lotDepth");
+  // §23-342 / §23-363 — shallow interior lot (pre-1961): rear −6in per ft under 95 ft; coverage +1% per 5 ft under 95 ft, cap 90%
+  const covPctBase=D.corner?num("p_covCor"):num("p_covInt"), rearBase=num("p_rear");
+  let shallow=null, rear=rearBase, covPct=covPctBase;
+  if($("shallow1961").checked && !D.corner && dpth>0 && dpth<95){
+    const under=95-dpth, rearRed=under*0.5, covBonus=under/5;
+    rear=Math.max(0,rearBase-rearRed);
+    covPct=Math.min(90,covPctBase+covBonus);
+    shallow={under,rearRed,rearBase,covBonus,covPctBase,covCapped:(covPctBase+covBonus)>90};
+  }
+  const covFootprint=covPct>0?covPct/100*area:null;
+  // side yards: §23-334-adjusted when active, else symmetric from the param × count
+  const narrowActive=!!D.narrowRed;
+  const sideA=narrowActive?D.sideA:(D.sideCount>0?num("p_side"):0);
+  const sideB=narrowActive?D.sideB:(D.sideCount===2?num("p_side"):0);
+  const totalSide=sideA+sideB;
+  // yard-bound footprint: (width − side yards) × (depth − front − rear). Often binding on narrow lots.
+  const yardFootprint=(w>0&&dpth>0)?Math.max(0,w-totalSide)*Math.max(0,dpth-front-rear):null;
+  let footprint=covFootprint, fpBasis=`${covPct}% × ${fmt(area)} sf`, fpVfy=false;
+  if(yardFootprint!==null){
+    if(covFootprint===null||yardFootprint<covFootprint){ footprint=yardFootprint; fpBasis=`${fmt1(Math.max(0,w-totalSide))}′ × ${fmt1(Math.max(0,dpth-front-rear))}′ yard envelope`; fpVfy=true; }
+  }
+  // §23-52 density — max units = residential floor area ÷ dwelling-unit factor (680); a fraction ≥ ¾ rounds up to one unit
+  const DUFAC = num("p_du")>0 ? num("p_du") : 680;
+  const duRound = x => { const f=Math.floor(x); return (x-f)>=0.75 ? f+1 : f; };
+  const duUnits = zfa>0 ? duRound(zfa/DUFAC) : 0;
+  let units, unitBasis, unitCalc;
+  if(D.famClass==="md" || D.multi){ units=duUnits; unitCalc=true; unitBasis=`${fmt(zfa)} ÷ ${DUFAC} = ${(zfa/DUFAC).toFixed(2)} → ${units} DU · §23-52 (fraction ≥ ¾ rounds up)`; }
+  else if(D.famClass==="oneTwo"){ units=2; unitCalc=false; unitBasis="1–2 family permitted · §23-51"; }
+  else { units=1; unitCalc=false; unitBasis="single-family district · §23-51"; }
+  const commFloor=$("overlay").checked?num("p_cfar")*area:null;
+  const side=sideA;
+  const underMin = (w>0&&w<D.minW)||(area<D.minA);
+
+  // --- floors (manual), cellar/basement, parking ---
+  const cell = cellarCheck(num("cellH"),num("cellAbove"));
+  // buildable envelope dims for fit checks & derived depths
+  const envW=Math.max(0,w-totalSide), envD=Math.max(0,dpth-front-rear);
+  let manual;
+  {
+    const fl=S.floors.map(f=>{
+      const wIn=+f.w||0, dIn=+f.d||0;
+      const areaEff = (wIn>0&&dIn>0) ? wIn*dIn : (+f.area||0);
+      const footW = wIn>0 ? wIn : envW;                                  // no width given → assume full buildable width
+      const footD = dIn>0 ? dIn : (footW>0 ? areaEff/footW : 0);         // no depth given → derive from area
+      return {label:(f.label||"Floor").trim(),area:areaEff,units:+f.units||0,footW,footD,
+              fitW:envW>0?footW<=envW+0.01:true, fitD:envD>0?footD<=envD+0.01:true};
+    });
+    const zoningSum=fl.reduce((s,f)=>s+f.area,0), unitsTotal=fl.reduce((s,f)=>s+f.units,0);
+    const cellAr=num("cellArea"), cellCountsZoning = cell ? !cell.cellar : false;
+    const zoningUsed=zoningSum+(cellCountsZoning?cellAr:0), grossUsed=zoningSum+cellAr;
+    const g=fl.find(f=>f.area>0)||null;                                  // ground = first floor with an area
+    const misfit=fl.filter(f=>f.area>0&&(!f.fitW||!f.fitD)).map(f=>f.label);
+    manual={fl,zoningUsed,grossUsed,unitsTotal,cellAr,cellCountsZoning,ground:g,misfit,max:zfa,remaining:zfa-zoningUsed,over:zoningUsed>zfa+0.01};
+    if($("floorTotals")){const m=manual;
+      $("floorTotals").innerHTML=`Zoning FA <b>${fmt(m.zoningUsed)}</b> / ${fmt(m.max)} sf · <span class="${m.over?'over':'ok'}">${m.over?fmt(m.zoningUsed-m.max)+' OVER':fmt(m.remaining)+' left'}</span><br>Gross ${fmt(m.grossUsed)} sf · ${m.unitsTotal} unit${m.unitsTotal===1?'':'s'} · ${m.fl.length} floors${m.cellAr>0?` · lower level ${m.cellCountsZoning?'counts (basement)':'excluded (cellar)'}`:''}${m.misfit.length?`<br><span class="over">${m.misfit.join(", ")} exceed${m.misfit.length===1?'s':''} the buildable envelope</span>`:''}`;}
+  }
+  let pkUnits = manual.unitsTotal>0 ? manual.unitsTotal : num("pkUnits");
+  if(!pkUnits) pkUnits = units>0?units:(["detached","semi","zero","attached"].includes(S.config)?2:0);
+  const park = pkUnits>0 ? parkingCalc(D.k,S.parkZone,pkUnits,num("pkAff"),num("pkSr"),num("pkAdu"),area,w,D.low,D.qual) : null;
+
+  const today=new Date().toLocaleDateString("en-US",{year:"numeric",month:"2-digit",day:"2-digit"});
+  const pj=id=>{const v=$(id)&&$(id).value.trim();return v||"";};
+  const sheetHead=`<div class="sheethead">
+    <div class="sh-firm"><b>BANJI AWOSIKA ARCHITECT P.C.</b><br>140-23 Queens Blvd, Jamaica, NY 11435 · Tel 1(718) 657 5004</div>
+    <div class="sh-meta">
+      <div class="sh-proj">${pj("pjName")||"Zoning Envelope Analysis"}</div>
+      <div class="sh-sub">${D.k} · ${pj("pjBlock")?`Block ${pj("pjBlock")}`:""}${pj("pjLot")?` Lot ${pj("pjLot")}`:""} · ${today}${pj("pjBy")?` · ${pj("pjBy")}`:""}${pj("pjSheet")?` · ${pj("pjSheet")}`:""}</div>
+    </div>
+    <div class="sh-title">Maximum Buildable Envelope — Zoning Analysis</div>
+  </div>`;
+  let html=sheetHead+`<div class="summary">
+    <div class="scap">Maximum zoning floor area · ${D.k}${D.qual?' · qualifying':''}</div>
+    <div class="hero ${D.qual?'heroaccent':''}">${fmt(zfa)}<span class="u">sq ft</span></div>
+    <div class="srow">
+      <div class="sitem"><div class="k">Max FAR</div><div class="v">${fmt1(far)}</div></div>
+      ${footprint!==null?`<div class="sitem"><div class="k">Max footprint</div><div class="v">${fmt(footprint)} sf</div></div>`:''}
+      ${units>0?`<div class="sitem"><div class="k">Max units</div><div class="v">${units}</div></div>`:''}
+      ${maxH>0?`<div class="sitem"><div class="k">Max height</div><div class="v">${fmt(maxH)}′</div></div>`:D.sky?`<div class="sitem"><div class="k">Max height</div><div class="v">SEP</div></div>`:''}
+    </div>
+    ${D.qual?`<div class="ctx"><b>Qualifying column applied</b> — affordable/senior or qualifying residential site. Requires the affordability/eligibility tests of §23-21/§23-22 to be met.</div>`:''}
+  </div>`;
+
+  const ref=r=>`<a href="${r.u}" target="_blank" rel="noopener">${r.t}</a>`;
+  const line=(n,m,v,sub,chip)=>`<div class="resline"><div class="rl-l"><div class="rl-name">${n} ${chip||''}</div><div class="rl-meta">${m}</div></div><div><div class="rl-v">${v}</div>${sub?`<div class="rl-sub">${sub}</div>`:''}</div></div>`;
+  const CALC='<span class="chip calc">calc</span>',VFY='<span class="chip verify">verify</span>',WARN='<span class="chip warn">check</span>';
+
+  html+='<div class="results">';
+  html+=line("Maximum zoning floor area",ref(D.low?REF.farLow:REF.farMid),`${fmt(zfa)} sf`,`${fmt1(far)} FAR × ${fmt(area)} sf`,CALC);
+  if(footprint!==null) html+=line("Maximum lot coverage / footprint",`${fpVfy?'yard-bound envelope':covPct+'% · '+(D.corner?'corner':'interior')} · `+ref(REF.cov),`${fmt(footprint)} sf`,fpBasis,fpVfy?VFY:CALC);
+  else html+=line("Maximum lot coverage / footprint",`Governed by required yards (R2X/R3A/R3X) · `+ref(REF.cov),`see yards`,``,VFY);
+  html+=line("Maximum dwelling units",ref(REF.du),`${units} unit${units===1?'':'s'}`,unitBasis,unitCalc?CALC:VFY);
+  if(commFloor!==null) html+=line("Commercial floor area (overlay)",`C1/C2 ground floor · `+ref(D.low?REF.farLow:REF.farMid),`${fmt(commFloor)} sf`,`${fmt1(num("p_cfar"))} FAR × ${fmt(area)} sf`,CALC);
+
+  html+=line("Required front yard",ref(REF.front),front>0?`${fmt1(front)} ft`:(D.low?`0`:`0 — street wall`),``,VFY);
+  const sideVal = D.sideCount===0 ? `0` : (narrowActive && D.sideCount===2 ? `${fmt1(sideA)} + ${fmt1(sideB)} ft` : `${fmt1(sideA)} ft${D.sideCount===2?' ×2':''}`);
+  html+=line("Required side yard",ref(REF.side)+(D.side.note?` · ${D.side.note}`:''),sideVal,totalSide>0?`${fmt1(totalSide)} ft total`:'',VFY);
+  html+=line("Required rear yard",ref(REF.rear)+(D.corner?` · corner may be exempt within 100′`:''),`${fmt1(rear)} ft`,`≤75 ft height`,VFY);
+  if(shallow) html+=line("Shallow-lot adjustment",`§23-342/§23-363 · ${fmt1(dpth)}′ deep (${fmt1(shallow.under)}′ under 95′) — one input, two effects`,`rear −${fmt1(shallow.rearRed)}′ · cov +${fmt1(shallow.covBonus)}%`,`rear ${fmt1(shallow.rearBase)}→${fmt1(rear)}′ · cov ${fmt1(shallow.covPctBase)}→${fmt1(covPct)}%${shallow.covCapped?' (90% cap)':''}`,VFY);
+  const distB=num("distBldg");
+  if(distB>0){
+    const eff=D.narrowRed&&D.narrowRed.distTo?D.narrowRed.distTo:distB;
+    html+=line("Min. distance between buildings",`§23-371`+(D.narrowRed&&D.narrowRed.distTo?` · reduced from ${fmt1(distB)} ft per §23-334`:''),`${fmt1(eff)} ft`,``,VFY);
+  }
+
+  if(D.sky) html+=line("Height envelope",ref(REF.sky),`SEP`,`elig.-site max ${D.eligMax} ft`,VFY);
+  else html+=line("Maximum building height",ref(D.low?REF.hLow:REF.hMid),maxH>0?`${fmt(maxH)} ft`:`per ZR`,baseH>0?`base ${fmt(baseH)}′`:'',VFY);
+
+  if(underMin) html+=line("Minimum lot check",ref(REF.minLot),`below min`,`min ${fmt(D.minA)} sf / ${D.minW} ft`,WARN);
+  if(poly) html+=line("Lot area from boundary",`shoelace of ${poly.pts.length} vertices · §23-363 irregular-angle depth`,`${fmt(poly.area)} sf`,`overrides entered area`,CALC);
+
+  const showStack = $("showStack") && $("showStack").checked;
+  // ---- PROPOSED BUILDING — zoning calculation vs the maximums ----
+  if(manual.fl.some(f=>f.area>0)){
+    const g=manual.ground, f2fP=num("f2f"), propH=manual.fl.filter(f=>f.area>0).length*(f2fP>0?f2fP:0);
+    const propFAR=area>0?manual.zoningUsed/area:0, propCov=(g&&area>0)?g.area/area*100:null;
+    html+=`<div class="scap" style="margin-top:14px">Proposed building — checked against the maximums</div>`;
+    html+=line("Proposed zoning floor area",`sum of floors${manual.cellCountsZoning&&manual.cellAr>0?' + basement':''}`,`${fmt(manual.zoningUsed)} sf`,manual.over?`OVER max ${fmt(zfa)} sf by ${fmt(manual.zoningUsed-zfa)}`:`OK — ${fmt(manual.remaining)} sf under max`,manual.over?WARN:CALC);
+    html+=line("Proposed FAR",`proposed FA ÷ lot area`,`${propFAR.toFixed(2)}`,propFAR>far+0.005?`OVER max ${fmt1(far)}`:`OK — max ${fmt1(far)}`,propFAR>far+0.005?WARN:CALC);
+    if(g){
+      const wTxt=`${fmtD(g.footW)}′ × ${fmtD(g.footD)}′`;
+      const fpOver=footprint!==null&&g.area>footprint+0.01;
+      html+=line("Proposed footprint (ground)",`${wTxt}${(+S.floors[0].w>0||+S.floors[0].d>0)?'':' · depth from area ÷ buildable width'}`,`${fmt(g.area)} sf`,footprint!==null?(fpOver?`OVER max ${fmt(footprint)} sf`:`OK — max ${fmt(footprint)} sf`):'',fpOver?WARN:CALC);
+      if(propCov!==null&&covPct>0) html+=line("Proposed lot coverage",`ground floor ÷ lot`,`${propCov.toFixed(1)}%`,propCov>covPct+0.05?`OVER max ${fmt1(covPct)}%`:`OK — max ${fmt1(covPct)}%`,propCov>covPct+0.05?WARN:CALC);
+      if(!g.fitW||!g.fitD) html+=line("Envelope fit",`buildable ${fmtD(envW)}′ × ${fmtD(envD)}′`,`does not fit`,`${!g.fitW?`width over by ${fmtD(g.footW-envW)}′`:''}${!g.fitW&&!g.fitD?' · ':''}${!g.fitD?`depth over by ${fmtD(g.footD-envD)}′`:''}`,WARN);
+    }
+    if(manual.misfit.length && (!g || (g.fitW&&g.fitD))) html+=line("Envelope fit",`buildable ${fmtD(envW)}′ × ${fmtD(envD)}′`,`check floors`,`${manual.misfit.join(", ")} exceed${manual.misfit.length===1?'s':''} the envelope`,WARN);
+    if(manual.unitsTotal>0) html+=line("Proposed dwelling units",`entered per floor`,`${manual.unitsTotal} unit${manual.unitsTotal===1?'':'s'}`,manual.unitsTotal>units?`OVER max ${units}`:`OK — max ${units} (§23-52)`,manual.unitsTotal>units?WARN:CALC);
+    if(propH>0&&maxH>0) html+=line("Proposed height",`${manual.fl.filter(f=>f.area>0).length} floors × ${fmtD(f2fP)}′`,`${fmtD(propH)} ft`,propH>maxH+0.01?`OVER max ${fmt(maxH)}′`:`OK — max ${fmt(maxH)}′`,propH>maxH+0.01?WARN:CALC);
+    if(manual.cellAr>0) html+=line("Gross floor area",`incl. lower level ${manual.cellCountsZoning?'(basement, counts)':'(cellar, excluded)'}`,`${fmt(manual.grossUsed)} sf`,``,CALC);
+  }
+  if(cell) html+=line(`Lowest level — ${cell.type.toLowerCase()}`,`${cell.pctBelow.toFixed(0)}% below curb level · ${cell.cellar?'excluded from':'counts toward'} floor area`,cell.type,cell.countsFAR?`+ to zoning FA`:`not FAR`,cell.cellar?CALC:WARN);
+
+  html+='</div>';
+  html+=`<div class="parknote"><div class="pn-h">Height basis</div><div class="pn-b">${D.hNote} <a href="${D.hRef.u}" target="_blank" rel="noopener" style="color:var(--blue)">§ →</a></div></div>`;
+  // Plan diagram 1 — maximum buildable envelope (always)
+  html+=planSVG(area,w,dpth,front,sideA,sideB,rear,D.corner,poly,num("distBldg"),num("setExist"),null);
+  // Plan diagram 2 — proposed building from the ground floor's W×D (or area-derived)
+  if(manual.ground) html+=planSVG(area,w,dpth,front,sideA,sideB,rear,D.corner,poly,num("distBldg"),num("setExist"),{area:manual.ground.area,w:manual.ground.footW,d:manual.ground.footD});
+  // Axonometric — proposed massing (exterior only)
+  if(manual.ground && w>0 && dpth>0){
+    const aFl=manual.fl.filter(f=>f.area>0);
+    html+=axonSVG(w,dpth,front,sideA,sideB,rear,aFl,num("f2f"),`${aFl.length} floor${aFl.length===1?'':'s'} · ${fmtD(aFl.length*num("f2f"))}′ · ground ${fmtD(manual.ground.footW)}′ × ${fmtD(manual.ground.footD)}′`);
+  }
+  // Section — floors at their own depths
+  if(showStack && manual.fl.length){
+    const f2f=num("f2f"), slab=num("slab"), cellBelow=cell?Math.max(0,num("cellH")-num("cellAbove")):0;
+    const above=manual.fl.map(f=>({label:(f.label||"Floor").toUpperCase(),h:f2f,area:f.area,d:f.footD}));
+    const cSectH=num("cellSectH");
+    const showCellar = cSectH>0 || manual.cellAr>0;
+    const cH = cSectH>0 ? cSectH : (cellBelow>0?cellBelow:(num("cellH")||9));
+    const below = showCellar ? [{label:(cell?cell.type:"Cellar").toUpperCase(),h:cH,area:manual.cellAr,d:manual.ground?manual.ground.footD:0}] : [];
+    const cap=`${manual.fl.length} floors · ${fmt(manual.zoningUsed)} / ${fmt(zfa)} sf zoning${manual.over?' · OVER':''}`;
+    html+=sectionSVG(above,below,maxH,baseH,slab,cap);
+  }
+
+  const pzName={"1":"Zone 1 · none","2":"Zone 2 · reduced","3":"Zone 3 · standard"}[S.parkZone];
+  if(park){
+    const sp = park.spaces===null?"—":`${park.spaces} space${park.spaces===1?"":"s"}`;
+    let wv = park.waivers.length?`<div style="margin-top:5px;color:var(--flag)">Possible waivers (verify): ${park.waivers.join("; ")}.</div>`:"";
+    html+=`<div class="parknote"><div class="pn-h">Parking · ${pzName}</div><div class="pn-b"><b style="color:var(--ink);font-size:15px">${sp} required</b> — ${park.basis}. ${wv}<a href="${REF.park.u}" target="_blank" rel="noopener" style="color:var(--blue)">Confirm zone →</a></div></div>`;
+  } else {
+    html+=`<div class="parknote"><div class="pn-h">Parking · ${pzName}</div><div class="pn-b">Enter dwelling units (in Massing, cellar &amp; parking) to compute required spaces. <a href="${REF.park.u}" target="_blank" rel="noopener" style="color:var(--blue)">Zone rules →</a></div></div>`;
+  }
+
+  html+=`<div class="sheetfoot">Generated by the NYC Zoning Envelope Calculator as a drafting aid. All figures cite the NYC Zoning Resolution (Art. II, amended 12/5/2024) and are subject to verification and professional certification by the Applicant of Record. Heights and yards flagged "verify" require confirmation against the current ZR text.</div>`;
+
+  html+=`<div class="actions noprint"><button class="btn" onclick="window.print()">Print / save as PDF</button>
+    <button class="btn ghost" id="saveBtn">Save project</button><button class="btn ghost" id="loadBtn">Load saved</button><button class="btn ghost" id="resetBtn" style="border-color:var(--accent);color:var(--accent)">Reset all</button></div><div class="saved" id="savedMsg"></div>`;
+  html+=`<div class="disclaimer"><b>Not a determination of compliance.</b> Bulk values are sourced from the Zoning Resolution, Article II, Chapter 3, as amended 12/5/2024. Floor area, coverage, density and overlay figures are arithmetic from those inputs (<span class="chip calc">calc</span>). Yards and heights (<span class="chip verify">verify</span>) depend on lot-specific conditions — special districts, overlays, sky-exposure-plane vs Quality Housing election, wide/narrow-street position, shallow/irregular lots, historic districts, and large-site provisions. The §23-432 height table also carries street-proximity variants. As Applicant of Record, confirm every governing figure before filing. Community-facility, commercial and manufacturing districts are not yet modelled.</div>`;
+
+  out.innerHTML=html;
+  $("saveBtn").addEventListener("click",saveProject);$("loadBtn").addEventListener("click",loadProject);
+  $("resetBtn").addEventListener("click",resetAll);
+}
+
+function planSVG(area,w,h,front,sideL,sideR,rear,corner,poly,distB,setE,proposed){
+  const W=560,oy=24,maxH=320;
+  const img = window._planImgURL ? `<image href="${window._planImgURL}" x="0" y="${oy}" width="${W}" height="${maxH}" preserveAspectRatio="xMidYMid meet" opacity="0.28"/>` : "";
+
+  // ---- polygon mode: draw the true lot shape + buildable inset ----
+  if(poly){
+    const xs=poly.pts.map(p=>p[0]), ys=poly.pts.map(p=>p[1]);
+    const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+    const pw=maxx-minx||1, ph=maxy-miny||1, pad=46;
+    let s=Math.min((W-pad*2)/pw,(maxH-pad)/ph); const dw=pw*s,dh=ph*s,ox=(W-dw)/2;
+    const X=x=>ox+(x-minx)*s, Y=y=>oy+pad/2+(maxy-y)*s; // flip Y so north is up
+    const pstr=poly.pts.map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
+    // per-edge yard depths from assigned roles
+    const n=poly.pts.length;
+    const roles=(S.edgeRoles&&S.edgeRoles.length===n)?S.edgeRoles:Array(n).fill("side");
+    const depthFor=r=>r==="front"?front:r==="rear"?rear:r==="none"?0:sideL;
+    const depths=roles.map(depthFor);
+    const off=offsetPolygon(poly.pts,depths);
+    let inset="", insetNote="", dims="";
+    if(off.valid){
+      const istr=off.poly.map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
+      inset=`<polygon points="${istr}" fill="rgba(31,78,121,0.18)" stroke="#1f4e79" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+      // per-wall dimensions on each buildable edge
+      for(let i=0;i<off.poly.length;i++){const a=off.poly[i],b=off.poly[(i+1)%off.poly.length];const len=Math.hypot(a[0]-b[0],a[1]-b[1]);if(len<2)continue;const mx=(X(a[0])+X(b[0]))/2,my=(Y(a[1])+Y(b[1]))/2;dims+=`<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" fill="#1f4e79" font-size="9.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">${fmtD(len)}′</text>`;}
+      insetNote=` · buildable ${fmt(off.area)} sf${off.approx?" (concave — approx.)":""}`;
+    } else {
+      insetNote=` · buildable inset n/a (yards exceed lot or edges cross — set edge roles)`;
+    }
+    // edge tick labels (which edge is which role) at each edge midpoint on the lot boundary
+    let elab="";
+    for(let i=0;i<n;i++){const a=poly.pts[i],b=poly.pts[(i+1)%n];const mx=(X(a[0])+X(b[0]))/2,my=(Y(a[1])+Y(b[1]))/2;const r=roles[i];const col=r==="front"?"#c8502f":r==="rear"?"#0a7d52":r==="none"?"#9aa":"#46535f";elab+=`<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" fill="${col}" font-size="8.5" font-family="IBM Plex Mono,monospace" text-anchor="middle" opacity="0.85">${r[0].toUpperCase()}</text>`;}
+    return `<div class="diagram"><div class="dcap">Site plan — lot boundary &amp; buildable envelope${window._planImgURL?" over your underlay":""} (schematic)</div>
+    <svg viewBox="0 0 ${W} ${maxH+oy+24}" role="img" aria-label="Lot boundary polygon with buildable envelope">
+      ${img}
+      <polygon points="${pstr}" fill="rgba(31,78,121,0.07)" stroke="#16202b" stroke-width="1.6"/>
+      ${inset}${elab}${dims}
+      ${poly.pts.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.6" fill="#c8502f"/>`).join("")}
+      <text x="${W/2}" y="${maxH+oy+16}" fill="#46535f" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">${n} vertices · ${fmt(poly.area)} sf lot${insetNote}</text>
+    </svg></div>`;
+  }
+
+  // ---- rectangle mode ----
+  if(!(w>0&&h>0))return img?`<div class="diagram"><div class="dcap">Site plan underlay</div><svg viewBox="0 0 ${W} ${maxH+oy}">${img}</svg></div>`:"";
+  let sw=W-110,sh=sw*(h/w);if(sh>300){const kk=300/sh;sh*=kk;sw*=kk;}
+  const ox=(W-sw)/2,sx=sw/w,sy=sh/h;
+  const setX=(setE||0);
+  const fx=ox+(sideL+setX)*sx, fy=oy+rear*sy;
+  const bwFt=Math.max(0,w-sideL-sideR-2*setX), bhFt=Math.max(0,h-front-rear);
+  const bw=bwFt*sx, bh=bhFt*sy;
+  const INK="#1f4e79", GRY="#46535f";
+  // architectural tick-slash dimension between two points along a line, label offset to a side
+  const tick=(x,y,ang)=>{const r=4,a=(ang+45)*Math.PI/180;return `<line x1="${(x-r*Math.cos(a)).toFixed(1)}" y1="${(y-r*Math.sin(a)).toFixed(1)}" x2="${(x+r*Math.cos(a)).toFixed(1)}" y2="${(y+r*Math.sin(a)).toFixed(1)}" stroke="${INK}" stroke-width="1.3"/>`;};
+  const vdim=(x,y1,y2,txt,lx,anchor)=>{const my=(y1+y2)/2;return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${INK}" stroke-width="1"/>${tick(x,y1,90)}${tick(x,y2,90)}<text x="${lx}" y="${my+3}" fill="${INK}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="${anchor}">${txt}</text>`;};
+  const hdim=(y,x1,x2,txt)=>{const mx=(x1+x2)/2;return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${INK}" stroke-width="1"/>${tick(x1,y,0)}${tick(x2,y,0)}<text x="${mx}" y="${y-4}" fill="${INK}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">${txt}</text>`;};
+  // wall dimension labels
+  const wallW=`${fmtD(bwFt)}′`, wallH=`${fmtD(bhFt)}′`;
+  // proposed footprint (ground floor): actual W×D (or derived), centred in the buildable width, front-anchored
+  let pDepthFt=null, pWidthFt=null, over=false, propSVG="";
+  if(proposed && proposed.area>0 && bwFt>0){
+    pWidthFt = proposed.w>0 ? proposed.w : bwFt;
+    pDepthFt = proposed.d>0 ? proposed.d : proposed.area/pWidthFt;
+    const overW=pWidthFt>bwFt+0.01, overD=pDepthFt>bhFt+0.01; over=overW||overD;
+    const drawW=Math.min(pWidthFt,bwFt)*(bw/bwFt), drawD=Math.max(3,Math.min(pDepthFt,bhFt)*sy);
+    const px=fx+(bw-drawW)/2, py=fy+bh-drawD;
+    const pW=`${fmtD(pWidthFt)}′`, pD=`${fmtD(pDepthFt)}′`, cx=px+drawW/2, cy=py+drawD/2;
+    let lbl="";
+    if(drawD>=18&&drawW>=90) lbl+=`<text x="${cx.toFixed(1)}" y="${(cy+(drawD>=34?-3:4)).toFixed(1)}" fill="#fff" font-size="12" font-weight="600" font-family="Saira Condensed,sans-serif" text-anchor="middle">PROPOSED</text>`;
+    else lbl+=`<text x="${(fx+bw+8).toFixed(1)}" y="${cy.toFixed(1)}" fill="${INK}" font-size="10.5" font-weight="600" font-family="Saira Condensed,sans-serif" text-anchor="start" dominant-baseline="middle">PROPOSED ${pW}×${pD}</text>`;
+    if(drawD>=34&&drawW>=60) lbl+=`<text x="${cx.toFixed(1)}" y="${(py+12).toFixed(1)}" fill="#dfe9f0" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">${pW}</text>`;
+    if(drawD>=50&&drawW>=40) lbl+=`<text x="${(px+drawW-9).toFixed(1)}" y="${cy.toFixed(1)}" fill="#dfe9f0" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle" transform="rotate(-90 ${(px+drawW-9).toFixed(1)} ${cy.toFixed(1)})">${pD}</text>`;
+    propSVG=`<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${drawW.toFixed(1)}" height="${drawD.toFixed(1)}" fill="rgba(31,78,121,0.90)" stroke="#16202b" stroke-width="1.5"/>${lbl}${over?`<text x="${fx+bw/2}" y="${(fy-4).toFixed(1)}" fill="#c8502f" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">exceeds envelope${overW?` W+${fmtD(pWidthFt-bwFt)}′`:''}${overD?` D+${fmtD(pDepthFt-bhFt)}′`:''}</text>`:""}`;
+  }
+  const envFill = proposed ? "none" : "rgba(234,240,246,0.85)";
+  const buildLabel = proposed ? "" : `<text x="${fx+bw/2}" y="${fy+bh/2-7}" fill="${INK}" font-size="12" font-weight="600" font-family="Saira Condensed,sans-serif" text-anchor="middle">BUILDABLE</text>
+    <text x="${fx+bw/2}" y="${fy+12}" fill="${INK}" font-size="10.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">${wallW}</text>
+    <text x="${fx+bw/2}" y="${fy+bh-5}" fill="${INK}" font-size="10.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">${wallW}</text>
+    <text x="${fx+9}" y="${fy+bh/2+10}" fill="${INK}" font-size="10.5" font-family="IBM Plex Mono,monospace" text-anchor="middle" transform="rotate(-90 ${fx+9} ${fy+bh/2+10})">${wallH}</text>
+    <text x="${fx+bw-9}" y="${fy+bh/2+10}" fill="${INK}" font-size="10.5" font-family="IBM Plex Mono,monospace" text-anchor="middle" transform="rotate(-90 ${fx+bw-9} ${fy+bh/2+10})">${wallH}</text>`;
+  const ySide=oy+sh*0.25; // side-yard labels 3/4 up the lot, clear of centre clutter
+  const bottomTxt = proposed
+    ? `<text x="${ox+sw/2}" y="${oy+sh+40}" fill="${GRY}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">proposed ground floor ${fmtD(pWidthFt)}′ × ${fmtD(pDepthFt)}′ = ${fmt(proposed.area)} sf · envelope ${fmtD(bwFt)}′ × ${fmtD(bhFt)}′ = ${fmt(bwFt*bhFt)} sf max</text>`
+    : `<text x="${ox+sw/2}" y="${oy+sh+40}" fill="${GRY}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">buildable footprint ${fmtD(bwFt)}′ × ${fmtD(bhFt)}′ = ${fmt(bwFt*bhFt)} sf</text>`;
+  const title = proposed ? "Proposed building — ground floor within the max envelope (schematic)" : "Maximum buildable envelope — yards &amp; wall dimensions (schematic)";
+  return `<div class="diagram"><div class="dcap">${title}</div>
+  <svg viewBox="0 0 ${W} ${sh+oy+52}" role="img" aria-label="${proposed?'Proposed building within buildable envelope':'Maximum buildable envelope with yards'}">
+    ${img}
+    <rect x="${ox}" y="${oy}" width="${sw}" height="${sh}" fill="rgba(246,245,240,0.6)" stroke="#16202b" stroke-width="1.5"/>
+    <rect x="${fx}" y="${fy}" width="${bw}" height="${bh}" fill="${envFill}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="5 3"/>
+    ${buildLabel}${propSVG}
+    ${rear>0?vdim(ox+sw/2,oy,fy,`${fmtD(rear)}′ rear`,ox+sw/2+5,"start"):""}
+    ${front>0?vdim(ox+sw/2,fy+bh,oy+sh,`${fmtD(front)}′ front`,ox+sw/2+5,"start"):""}
+    ${sideL>0?hdim(ySide,ox,fx,`${fmtD(sideL)}′`):""}
+    ${sideR>0?hdim(ySide,ox+sw-(sideR+setX)*sx,ox+sw,`${fmtD(sideR)}′`):""}
+    <text x="${ox+sw/2}" y="${oy+sh+24}" fill="${GRY}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">${fmtD(w)}′ wide · ${fmtD(h)}′ deep · ${fmt(area)} sf lot</text>
+    ${bottomTxt}
+  </svg></div>`;
+}
+
+/* Schematic SECTION — equal floors stacked against the height envelope. */
+function sectionSVG(above,below,maxH,baseH,slab,caption){
+  if(!above.length&&!below.length) return "";
+  slab=slab>0?slab:0;
+  const proposedTop=above.reduce((s,f)=>s+f.h,0);
+  const cellBelow=below.reduce((s,f)=>s+f.h,0);
+  const envTop=maxH>0?maxH:proposedTop;
+  const showTop=Math.max(proposedTop,envTop,10)*1.06;
+  const totalFt=showTop+cellBelow+2;
+  const W=560, oy=34, plotH=300, scale=plotH/totalFt;
+  const gradeY=oy+showTop*scale, Y=ft=>gradeY-ft*scale;
+  const bx0=130,bx1=400,bw=bx1-bx0;
+  const INK="#16202b",BLU="#1f4e79",ACC="#c8502f",GRY="#46535f";
+  let s="";
+  if(maxH>0){
+    s+=`<rect x="${bx0}" y="${Y(maxH).toFixed(1)}" width="${bw}" height="${(Y(0)-Y(maxH)).toFixed(1)}" fill="none" stroke="${ACC}" stroke-width="1.2" stroke-dasharray="6 4"/>`;
+    s+=`<text x="${bx1+34}" y="${Y(maxH).toFixed(1)}" fill="${ACC}" font-size="10.5" font-family="IBM Plex Mono,monospace" dominant-baseline="middle">MAX BLDG ${fmtD(maxH)}′</text>`;
+  }
+  if(baseH>0&&baseH<maxH){
+    s+=`<line x1="${bx0}" y1="${Y(baseH).toFixed(1)}" x2="${bx1}" y2="${Y(baseH).toFixed(1)}" stroke="${ACC}" stroke-width="1" stroke-dasharray="3 3"/>`;
+    s+=`<text x="${bx1+34}" y="${Y(baseH).toFixed(1)}" fill="${ACC}" font-size="10.5" font-family="IBM Plex Mono,monospace" dominant-baseline="middle">MAX BASE ${fmtD(baseH)}′</text>`;
+  }
+  // horizontal axis = building depth: the deepest floor spans the full drawn width, others proportional, all front-anchored at bx0
+  const maxDep=Math.max(1,...above.map(f=>f.d||0),...below.map(f=>f.d||0));
+  const anyDep=above.some(f=>f.d>0)||below.some(f=>f.d>0);
+  const wOf=f=>anyDep&&f.d>0?bw*(f.d/maxDep):bw;
+  let yb=0;
+  below.forEach(f=>{const y0=Y(-yb),y1=Y(-(yb+f.h)),fw=wOf(f);
+    s+=`<rect x="${bx0}" y="${y1.toFixed(1)}" width="${fw.toFixed(1)}" height="${(y0-y1).toFixed(1)}" fill="rgba(70,83,95,0.16)" stroke="${INK}" stroke-width="1"/>`;
+    const txt=`${f.label}${f.area?` · ${fmt(f.area)} sf`:''}`;
+    s+= fw>=150 ? `<text x="${(bx0+fw/2).toFixed(1)}" y="${((y0+y1)/2).toFixed(1)}" fill="${GRY}" font-size="10" font-family="Saira Condensed,sans-serif" text-anchor="middle" dominant-baseline="middle">${txt}</text>`
+               : `<text x="${(bx0+fw+6).toFixed(1)}" y="${((y0+y1)/2).toFixed(1)}" fill="${GRY}" font-size="10" font-family="Saira Condensed,sans-serif" text-anchor="start" dominant-baseline="middle">${txt}</text>`;
+    yb+=f.h;});
+  let ya=0, topW=bw;
+  above.forEach(f=>{const yFloor=Y(ya),yCeil=Y(ya+f.h),fw=wOf(f);topW=fw;
+    s+=`<rect x="${bx0}" y="${yCeil.toFixed(1)}" width="${fw.toFixed(1)}" height="${(yFloor-yCeil).toFixed(1)}" fill="rgba(234,240,246,0.7)" stroke="${BLU}" stroke-width="1"/>`;
+    if(slab>0&&slab<f.h){const yslabTop=Y(ya+slab);s+=`<rect x="${bx0}" y="${yslabTop.toFixed(1)}" width="${fw.toFixed(1)}" height="${(yFloor-yslabTop).toFixed(1)}" fill="rgba(31,78,121,0.30)" stroke="${BLU}" stroke-width="1"/>`;}
+    const txt=`${f.label}${f.area?` · ${fmt(f.area)} sf`:''}`;
+    s+= fw>=150 ? `<text x="${(bx0+fw/2).toFixed(1)}" y="${(((yCeil+yFloor)/2)-1).toFixed(1)}" fill="${BLU}" font-size="10" font-family="Saira Condensed,sans-serif" text-anchor="middle" dominant-baseline="middle">${txt}</text>`
+               : `<text x="${(bx0+fw+6).toFixed(1)}" y="${(((yCeil+yFloor)/2)-1).toFixed(1)}" fill="${BLU}" font-size="10" font-family="Saira Condensed,sans-serif" text-anchor="start" dominant-baseline="middle">${txt}</text>`;
+    ya+=f.h;});
+  const rt=Y(proposedTop);
+  s+=`<polygon points="${bx0},${rt.toFixed(1)} ${(bx0+topW).toFixed(1)},${rt.toFixed(1)} ${(bx0+topW/2).toFixed(1)},${(rt-22).toFixed(1)}" fill="rgba(246,245,240,0.9)" stroke="${INK}" stroke-width="1.3"/>`;
+  s+=`<line x1="40" y1="${Y(0).toFixed(1)}" x2="${W-40}" y2="${Y(0).toFixed(1)}" stroke="${INK}" stroke-width="1.5"/>`;
+  s+=`<text x="44" y="${(Y(0)-5).toFixed(1)}" fill="${GRY}" font-size="10" font-family="IBM Plex Mono,monospace">CURB / BASE PLANE</text>`;
+  // proposed building height — right of the building, clear of the floor labels and MAX callouts
+  s+=`<line x1="${bx1+14}" y1="${Y(0).toFixed(1)}" x2="${bx1+14}" y2="${Y(proposedTop).toFixed(1)}" stroke="${BLU}" stroke-width="1"/>`;
+  s+=`<line x1="${bx1+10}" y1="${Y(0).toFixed(1)}" x2="${bx1+18}" y2="${Y(0).toFixed(1)}" stroke="${BLU}" stroke-width="1"/><line x1="${bx1+10}" y1="${Y(proposedTop).toFixed(1)}" x2="${bx1+18}" y2="${Y(proposedTop).toFixed(1)}" stroke="${BLU}" stroke-width="1"/>`;
+  const my=((Y(0)+Y(proposedTop))/2).toFixed(1);
+  s+=`<text x="${bx1+11}" y="${my}" fill="${BLU}" font-size="10.5" font-family="IBM Plex Mono,monospace" text-anchor="middle" transform="rotate(-90 ${bx1+11} ${my})">PROP ${fmtD(proposedTop)}′</text>`;
+  return `<div class="diagram"><div class="dcap">Section — floor stack vs height envelope (schematic)</div>
+  <svg viewBox="0 0 ${W} ${(Y(-cellBelow)+34).toFixed(0)}" role="img" aria-label="Schematic section: floors stacked against the height limit">${s}
+    <text x="${W/2}" y="${(Y(-cellBelow)+26).toFixed(1)}" fill="${GRY}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">${caption}</text>
+  </svg></div>`;
+}
+function ordFloor(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
+
+/* Axonometric (isometric) massing — exterior of the proposed building on the lot. */
+function axonSVG(w,dpth,front,sideL,sideR,rear,floors,f2f,caption){
+  if(!(w>0&&dpth>0)||!floors.length||!(f2f>0)) return "";
+  const AX=Math.cos(Math.PI/6), AY=Math.sin(Math.PI/6);   // true isometric 30°
+  const P=(x,y,z)=>[(x-y)*AX, (x+y)*AY - z];              // x = across width, y = depth (front→rear), z = up
+  const envW=Math.max(0,w-sideL-sideR);
+  const H=floors.length*f2f;
+  // gather raw points for bounds: lot corners + tallest/widest box corners
+  const raw=[P(0,0,0),P(w,0,0),P(w,dpth,0),P(0,dpth,0),P(0,0,H),P(w,dpth,H)];
+  const xs=raw.map(p=>p[0]), ys=raw.map(p=>p[1]);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const k=Math.min(500/(maxX-minX||1), 320/(maxY-minY||1)), pad=30;
+  const T=(x,y,z)=>{const p=P(x,y,z);return [((p[0]-minX)*k+pad).toFixed(1),((p[1]-minY)*k+pad).toFixed(1)];};
+  const poly=(pts,fill,stroke,extra="")=>`<polygon points="${pts.map(p=>p.join(",")).join(" ")}" fill="${fill}" stroke="${stroke}" stroke-width="1.2" ${extra}/>`;
+  const INK="#16202b",BLU="#1f4e79",GRY="#46535f";
+  let s="";
+  // lot plane
+  s+=poly([T(0,0,0),T(w,0,0),T(w,dpth,0),T(0,dpth,0)],"rgba(246,245,240,0.85)",INK);
+  // buildable envelope footprint (dashed) on the ground
+  const ex0=sideL, ex1=w-sideR, ey0=front, ey1=dpth-rear;
+  if(ex1>ex0&&ey1>ey0) s+=poly([T(ex0,ey0,0),T(ex1,ey0,0),T(ex1,ey1,0),T(ex0,ey1,0)],"none",INK,`stroke-dasharray="5 3"`);
+  // building: one box per floor, centred in the buildable width, front-anchored, bottom-up
+  let z=0;
+  floors.forEach(f=>{
+    const fw=Math.min(f.footW||envW,envW), fd=Math.max(0.1,f.footD||0);
+    const x0=sideL+(envW-fw)/2, x1=x0+fw, y0=front, y1=Math.min(front+fd,dpth), z1=z+f2f;
+    s+=poly([T(x1,y0,z),T(x1,y1,z),T(x1,y1,z1),T(x1,y0,z1)],"rgba(31,78,121,0.55)",INK);   // right face
+    s+=poly([T(x0,y0,z),T(x1,y0,z),T(x1,y0,z1),T(x0,y0,z1)],"rgba(31,78,121,0.80)",INK);   // front face
+    s+=poly([T(x0,y0,z1),T(x1,y0,z1),T(x1,y1,z1),T(x0,y1,z1)],"rgba(234,240,246,0.95)",INK); // top face
+    z=z1;
+  });
+  // orientation + height
+  const fm=T(w/2,0,0);
+  s+=`<text x="${fm[0]}" y="${(+fm[1]+16).toFixed(1)}" fill="${GRY}" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">FRONT / STREET</text>`;
+  const g=floors[0], gw=Math.min(g.footW||envW,envW);
+  const hx=T(sideL+(envW-gw)/2+gw,front,0), hx2=T(sideL+(envW-gw)/2+gw,front,H);
+  s+=`<line x1="${+hx[0]+10}" y1="${hx[1]}" x2="${+hx2[0]+10}" y2="${hx2[1]}" stroke="${BLU}" stroke-width="1"/>`;
+  s+=`<text x="${+hx[0]+14}" y="${((+hx[1]+ +hx2[1])/2).toFixed(1)}" fill="${BLU}" font-size="10.5" font-family="IBM Plex Mono,monospace">${fmtD(H)}′</text>`;
+  const vh=(maxY-minY)*k+pad*2+30;
+  return `<div class="diagram"><div class="dcap">Axonometric — proposed massing on the lot (schematic)</div>
+  <svg viewBox="0 0 560 ${vh.toFixed(0)}" role="img" aria-label="Isometric massing of the proposed building on the lot">${s}
+    <text x="280" y="${(vh-8).toFixed(1)}" fill="${GRY}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">${caption}</text>
+  </svg></div>`;
+}
+
+const KEY="banji_zoning_projects";
+function snap(){const o={district:$("district").value,lotArea:$("lotArea").value,lotWidth:$("lotWidth").value,lotDepth:$("lotDepth").value,
+  config:S.config,lotType:S.lotType,street:S.street,parkZone:S.parkZone,qual:$("qual").checked,overlay:$("overlay").checked,
+  floors:S.floors.map(f=>({...f}))};
+  ["p_far","p_cfar","p_du","p_covInt","p_covCor","p_front","p_side","p_rear","p_baseH","p_maxH","f2f","slab","cellArea","cellSectH","cellH","cellAbove"].forEach(x=>o[x]=$(x).value);return o;}
+function saveProject(){const name=prompt("Save analysis as (e.g. Block 9301 Lot 95):");if(!name)return;
+  try{const a=JSON.parse(localStorage.getItem(KEY)||"{}");a[name]=snap();localStorage.setItem(KEY,JSON.stringify(a));$("savedMsg").textContent=`Saved "${name}".`;}
+  catch(e){$("savedMsg").textContent="Saving needs the deployed version (storage is blocked in preview).";}}
+function loadProject(){try{const a=JSON.parse(localStorage.getItem(KEY)||"{}"),names=Object.keys(a);
+  if(!names.length){$("savedMsg").textContent="No saved projects yet.";return;}
+  const name=prompt("Load which?\n\n"+names.join("\n"));if(!name||!a[name])return;const s=a[name];
+  $("district").value=s.district;setSeg("config","config",s.config);setSeg("lotType","lotType",s.lotType);setSeg("streetType","street",s.street);setSeg("parkZone","parkZone",s.parkZone);
+  $("qual").checked=s.qual;$("overlay").checked=s.overlay;loadParams();
+  ["lotArea","lotWidth","lotDepth","p_far","p_cfar","p_du","p_covInt","p_covCor","p_front","p_side","p_rear","p_baseH","p_maxH","f2f","slab","cellArea","cellSectH","cellH","cellAbove"].forEach(k=>{if(s[k]!==undefined)$(k).value=s[k];});
+  if(Array.isArray(s.floors)&&s.floors.length){S.floors=s.floors.map(f=>({label:f.label||"",w:f.w||"",d:f.d||"",area:f.area||"",units:f.units||""}));buildFloorRows();}
+  compute();$("savedMsg").textContent=`Loaded "${name}".`;}catch(e){$("savedMsg").textContent="Loading needs the deployed version.";}}
+function setSeg(id,key,val){S[key]=val;$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===val?"true":"false"));}
+
+/* Edge-role selectors for the buildable inset on irregular lots. */
+function buildEdgeRoles(){
+  const poly=parsePolygon(), wrap=$("edgeRolesWrap"), host=$("edgeRoles");
+  if(!wrap||!host) return;
+  if(!poly||poly.pts.length<3){wrap.style.display="none";host.innerHTML="";S.edgeRoles=[];S._edgeN=0;return;}
+  const n=poly.pts.length;
+  if(S.edgeRoles.length!==n) S.edgeRoles=Array(n).fill("side");
+  wrap.style.display="";
+  let h="";
+  for(let i=0;i<n;i++){const a=poly.pts[i],b=poly.pts[(i+1)%n];const len=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    h+=`<label style="font-size:12px;display:flex;align-items:center;gap:5px">
+      <span style="color:var(--ink-soft);min-width:50px">E${i+1}·${len.toFixed(0)}′</span>
+      <select data-i="${i}" class="erole" style="flex:1;font-size:12px;padding:3px;border:1px solid var(--line);border-radius:5px;background:#fff">
+        <option value="front"${S.edgeRoles[i]==="front"?" selected":""}>Front</option>
+        <option value="side"${S.edgeRoles[i]==="side"?" selected":""}>Side</option>
+        <option value="rear"${S.edgeRoles[i]==="rear"?" selected":""}>Rear</option>
+        <option value="none"${S.edgeRoles[i]==="none"?" selected":""}>Lot line 0</option>
+      </select></label>`;}
+  host.innerHTML=h;
+  host.querySelectorAll(".erole").forEach(sel=>sel.addEventListener("change",e=>{S.edgeRoles[+e.target.dataset.i]=e.target.value;compute();}));
+  S._edgeN=n;
+}
+
+/* Manual floors table — label, width × depth and/or area, units. W×D auto-fills the area. */
+function buildFloorRows(){
+  const host=$("floorRows"); if(!host) return;
+  let h=`<div class="frow"><span class="fhdr">Level</span><span class="fhdr">W (ft)</span><span class="fhdr">D (ft)</span><span class="fhdr">Area (sf)</span><span class="fhdr">Units</span><span></span></div>`;
+  S.floors.forEach((f,i)=>{
+    h+=`<div class="frow">
+      <input type="text" data-i="${i}" data-k="label" value="${(f.label||"").replace(/"/g,'&quot;')}" placeholder="Floor ${i+1}">
+      <input type="number" data-i="${i}" data-k="w" value="${f.w}" placeholder="W" min="0" step="0.01" inputmode="decimal" title="Floor width (ft) — across the lot">
+      <input type="number" data-i="${i}" data-k="d" value="${f.d}" placeholder="D" min="0" step="0.01" inputmode="decimal" title="Floor depth/length (ft) — front to rear">
+      <input type="number" data-i="${i}" data-k="area" value="${f.area}" placeholder="sf" min="0" step="1" inputmode="decimal" title="Zoning area (sf). Auto = W × D when both are entered.">
+      <input type="number" data-i="${i}" data-k="units" value="${f.units}" placeholder="0" min="0" step="1">
+      <button type="button" class="fx" data-rm="${i}" title="Remove floor">×</button></div>`;
+  });
+  host.innerHTML=h;
+  host.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",e=>{
+    const i=+e.target.dataset.i,k=e.target.dataset.k;S.floors[i][k]=e.target.value;
+    if(k==="w"||k==="d"){                          // W×D drives the area
+      const w=+S.floors[i].w||0,d=+S.floors[i].d||0;
+      if(w>0&&d>0){const a=Math.round(w*d*100)/100;S.floors[i].area=a;
+        const aInp=host.querySelector(`input[data-i="${i}"][data-k="area"]`);if(aInp)aInp.value=a;}
+    }
+    compute();
+  }));
+  host.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",e=>{S.floors.splice(+e.target.dataset.rm,1);buildFloorRows();compute();}));
+}
+
+function resetAll(){
+  if(!confirm("Clear all inputs and start over? Saved projects are not affected.")) return;
+  $("district").value="";
+  ["lotArea","lotWidth","lotDepth","p_far","p_cfar","p_du","p_covInt","p_covCor","p_front","p_side","p_rear","p_baseH","p_maxH",
+   "polyCoords","bearingCoords","distBldg","setExist","f2f","eff","cellH","cellAbove","pkUnits","pkAff","pkSr","pkAdu","pjName","pjBlock","pjLot","pjBy","pjSheet"].forEach(id=>{if($(id))$(id).value="";});
+  ["qual","overlay","narrow1961","shallow1961","roundWhole"].forEach(id=>{if($(id))$(id).checked=false;});
+  if($("showStack"))$("showStack").checked=true;
+  if($("f2f"))$("f2f").value="10";
+  if($("slab"))$("slab").value="1";
+  if($("planImg"))$("planImg").value="";
+  window._planImgURL=null;
+  setSeg("config","config","detached");setSeg("lotType","lotType","interior");setSeg("streetType","street","wide");setSeg("parkZone","parkZone","2");setSeg("boundaryMode","boundaryMode","coords");
+  $("mode_coords").style.display="";$("mode_bearing").style.display="none";$("mode_trace").style.display="none";
+  if($("closureMsg"))$("closureMsg").textContent="";
+  S.edgeRoles=[];S._edgeN=0;if($("edgeRolesWrap"))$("edgeRolesWrap").style.display="none";if($("edgeRoles"))$("edgeRoles").innerHTML="";
+  if($("cellArea"))$("cellArea").value="";if($("cellSectH"))$("cellSectH").value="";
+  S.floors=[{label:"1st Floor",w:"",d:"",area:"",units:""},{label:"2nd Floor",w:"",d:"",area:"",units:""}];buildFloorRows();
+  if($("floorTotals"))$("floorTotals").innerHTML="";
+  $("results").innerHTML='<div class="empty">Enter a lot area and district to generate the maximum buildable envelope.</div>';
+}
+
+$("district").addEventListener("change",()=>{loadParams();compute();});
+$("resetTop").addEventListener("click",resetAll);
+["qual","overlay","narrow1961","shallow1961","roundWhole","showStack"].forEach(id=>$(id).addEventListener("change",()=>{loadParams();compute();}));
+["lotArea","p_far","p_cfar","p_du","p_covInt","p_covCor","p_front","p_side","p_rear","p_baseH","p_maxH"].forEach(id=>$(id).addEventListener("input",compute));
+["lotWidth","lotDepth"].forEach(id=>$(id).addEventListener("input",()=>{loadParams();compute();}));
+["polyCoords","distBldg","setExist","f2f","slab","cellH","cellAbove","cellArea","cellSectH","pkUnits","pkAff","pkSr","pkAdu","pjName","pjBlock","pjLot","pjBy","pjSheet"].forEach(id=>$(id).addEventListener("input",compute));
+$("bearingCoords").addEventListener("input",()=>{const p=parseBearings();$("closureMsg").textContent=p?`Closure error: ${p.closure.toFixed(2)} ft · area ${fmt(p.area)} sf`:"Need at least 3 valid legs.";compute();});
+
+// stacking mode switch
+$("addFloor").addEventListener("click",()=>{S.floors.push({label:`Floor ${S.floors.length+1}`,area:"",units:""});buildFloorRows();compute();});
+buildFloorRows();
+
+// boundary input mode switch
+$("boundaryMode").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+  $("boundaryMode").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));
+  b.setAttribute("aria-pressed","true"); S.boundaryMode=b.dataset.v;
+  $("mode_coords").style.display=b.dataset.v==="coords"?"":"none";
+  $("mode_bearing").style.display=b.dataset.v==="bearing"?"":"none";
+  $("mode_trace").style.display=b.dataset.v==="trace"?"":"none";
+  if(b.dataset.v==="trace") buildTrace();
+  compute();
+}));
+
+/* Load an uploaded image OR PDF (first page) into a data URL for underlay/tracing. */
+function ensurePdfJs(){
+  if(window.pdfjsLib) return Promise.resolve();
+  if(window._pdfjsLoading) return window._pdfjsLoading;
+  window._pdfjsLoading=new Promise((res,rej)=>{
+    const s=document.createElement("script");
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}catch(e){}res();};
+    s.onerror=()=>rej(new Error("pdfjs failed to load"));
+    document.head.appendChild(s);
+  });
+  return window._pdfjsLoading;
+}
+function loadFileAsImage(file){
+  return new Promise((res,rej)=>{
+    const isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
+    if(isPdf){
+      ensurePdfJs().then(()=>file.arrayBuffer()).then(buf=>window.pdfjsLib.getDocument({data:buf}).promise)
+        .then(pdf=>pdf.getPage(1)).then(page=>{
+          const vp=page.getViewport({scale:2.5});
+          const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
+          return page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise.then(()=>res(c.toDataURL("image/png")));
+        }).catch(rej);
+    } else {
+      const r=new FileReader();r.onload=ev=>res(ev.target.result);r.onerror=rej;r.readAsDataURL(file);
+    }
+  });
+}
+$("planImg").addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f)return;
+  const host=$("traceHost"); if(host&&S.boundaryMode==="trace")host.textContent="Loading…";
+  loadFileAsImage(f).then(url=>{window._planImgURL=url;if(S.boundaryMode==="trace")buildTrace();compute();})
+    .catch(()=>{if(host)host.textContent="Could not load that file. A PDF needs an internet connection the first time (to fetch the PDF reader).";});
+});
+
+/* ---------- click-to-trace (beta) ---------- */
+const TR={mode:"idle",scalePts:[],verts:[],pxPerFt:0,Z:1,tx:0,ty:0,iw:0,ih:0,loupe:true,ptrs:new Map()};
+function buildTrace(){
+  const host=$("traceHost");
+  if(!window._planImgURL){host.innerHTML="Upload a site plan or PDF above to enable tracing.";return;}
+  host.innerHTML=`<button type="button" class="btn" id="tr_open" style="padding:9px 16px">Open full-screen tracer</button>
+    <div style="font-size:12px;color:var(--ink-soft);margin-top:6px">Large view with zoom &amp; magnifier — set the scale, then trace the lot corners.</div>`;
+  $("tr_open").onclick=openTracer;
+}
+function closeTracer(){const m=$("tr_modal");if(m)m.remove();}
+function openTracer(){
+  if(!window._planImgURL)return;
+  closeTracer();
+  const ov=document.createElement("div"); ov.id="tr_modal";
+  ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(16,32,43,.94);display:flex;flex-direction:column;padding:10px;gap:8px";
+  const btn="padding:7px 11px;font-family:'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;font-weight:600;font-size:12.5px;border-radius:7px;cursor:pointer;border:1px solid #4a6075;background:#22303d;color:#dfe9f0";
+  ov.innerHTML=`
+    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+      <strong style="color:#fff;font-family:'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;margin-right:4px">Trace · beta</strong>
+      <button type="button" id="tr_scale" style="${btn}">1 · Set scale</button>
+      <button type="button" id="tr_trace" style="${btn}">2 · Trace lot</button>
+      <button type="button" id="tr_undo" style="${btn}">Undo</button>
+      <button type="button" id="tr_clear" style="${btn}">Clear</button>
+      <button type="button" id="tr_apply" style="${btn};background:#c8502f;border-color:#c8502f;color:#fff">3 · Apply</button>
+      <span style="flex:1"></span>
+      <button type="button" id="tr_zout" style="${btn};font-size:15px;padding:4px 11px">−</button>
+      <button type="button" id="tr_zin" style="${btn};font-size:15px;padding:4px 11px">+</button>
+      <button type="button" id="tr_fit" style="${btn}">Fit</button>
+      <button type="button" id="tr_loupeBtn" style="${btn}">Loupe</button>
+      <button type="button" id="tr_close" style="${btn}">Close</button>
+    </div>
+    <div id="tr_status" style="color:#acc4d6;font-size:13px;min-height:17px">Click “1 · Set scale”, then mark two points a known distance apart. Scroll / pinch to zoom, drag / two-finger to pan.</div>
+    <div id="tr_stage" style="flex:1;position:relative;overflow:hidden;background:#0e1820;border-radius:8px;touch-action:none">
+      <svg id="tr_svg" style="position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none"><g id="tr_view"></g><g id="tr_overlay"></g></svg>
+      <div id="tr_loupe" style="display:none;position:absolute;width:130px;height:130px;border-radius:50%;border:2px solid #c8502f;box-shadow:0 2px 12px rgba(0,0,0,.55);background-repeat:no-repeat;pointer-events:none;z-index:5">
+        <div style="position:absolute;left:50%;top:0;width:1px;height:100%;background:rgba(200,80,47,.85)"></div>
+        <div style="position:absolute;top:50%;left:0;height:1px;width:100%;background:rgba(200,80,47,.85)"></div>
+      </div>
+      <div id="tr_area" style="position:absolute;left:8px;bottom:8px;color:#cfe3f0;font-size:12px;font-family:'IBM Plex Mono',monospace;background:rgba(14,24,32,.72);padding:3px 8px;border-radius:5px"></div>
+    </div>`;
+  document.body.appendChild(ov);
+  Object.assign(TR,{mode:"idle",scalePts:[],verts:[],pxPerFt:0,Z:1,tx:0,ty:0,loupe:true,ptrs:new Map()});
+  const svg=$("tr_svg"), status=t=>$("tr_status").textContent=t;
+
+  const im=new Image();
+  im.onload=()=>{TR.iw=im.naturalWidth;TR.ih=im.naturalHeight;
+    $("tr_view").innerHTML=`<image href="${window._planImgURL}" x="0" y="0" width="${TR.iw}" height="${TR.ih}"/>`;
+    fit();};
+  im.src=window._planImgURL;
+
+  function fit(){const r=svg.getBoundingClientRect();const z=Math.min(r.width/TR.iw,r.height/TR.ih)*0.96;TR.Z=z;TR.tx=(r.width-TR.iw*z)/2;TR.ty=(r.height-TR.ih*z)/2;render();}
+  function svgPt(e){const r=svg.getBoundingClientRect();const sx=e.clientX-r.left,sy=e.clientY-r.top;return {sx,sy,ix:(sx-TR.tx)/TR.Z,iy:(sy-TR.ty)/TR.Z};}
+  function zoomAt(sx,sy,f){const nZ=Math.max(0.04,Math.min(60,TR.Z*f)),k=nZ/TR.Z;TR.tx=sx-(sx-TR.tx)*k;TR.ty=sy-(sy-TR.ty)*k;TR.Z=nZ;render();}
+  function render(){
+    $("tr_view").setAttribute("transform",`translate(${TR.tx},${TR.ty}) scale(${TR.Z})`);
+    const P=(p)=>[p[0]*TR.Z+TR.tx,p[1]*TR.Z+TR.ty];
+    let o="";
+    if(TR.scalePts.length){const sp=TR.scalePts.map(P);o+=sp.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5" fill="#c8502f"/>`).join("");if(sp.length===2)o+=`<line x1="${sp[0][0].toFixed(1)}" y1="${sp[0][1].toFixed(1)}" x2="${sp[1][0].toFixed(1)}" y2="${sp[1][1].toFixed(1)}" stroke="#c8502f" stroke-width="2"/>`;}
+    if(TR.verts.length){const vp=TR.verts.map(P);o+=`<polygon points="${vp.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="rgba(31,78,121,0.16)" stroke="#3f7fc0" stroke-width="2"/>`+vp.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5" fill="#3f7fc0"/>`).join("");}
+    $("tr_overlay").innerHTML=o;
+    if(TR.verts.length>=3&&TR.pxPerFt>0){const a=shoelace(TR.verts)/(TR.pxPerFt*TR.pxPerFt);$("tr_area").textContent=`area ≈ ${Math.round(a).toLocaleString()} sf · ${TR.verts.length} pts`;}
+    else $("tr_area").textContent=TR.pxPerFt>0?`scale ${TR.pxPerFt.toFixed(2)} px/ft`:"";
+  }
+  function showLoupe(pt){const lp=$("tr_loupe");if(!lp||!pt||!TR.loupe||TR.mode==="idle")return;const LF=4,R=65;
+    lp.style.display="block";lp.style.backgroundImage=`url(${window._planImgURL})`;
+    lp.style.backgroundSize=`${(TR.iw*LF).toFixed(0)}px ${(TR.ih*LF).toFixed(0)}px`;
+    lp.style.backgroundPosition=`${(R-pt.ix*LF).toFixed(1)}px ${(R-pt.iy*LF).toFixed(1)}px`;
+    const r=svg.getBoundingClientRect();let lx=pt.sx-65,ly=pt.sy-150;
+    lx=Math.max(4,Math.min(r.width-134,lx));ly=Math.max(4,Math.min(r.height-134,ly));
+    lp.style.left=lx+"px";lp.style.top=ly+"px";}
+  function hideLoupe(){const lp=$("tr_loupe");if(lp)lp.style.display="none";}
+  function placeAt(pt){if(!pt)return;
+    if(TR.mode==="scale"){TR.scalePts.push([pt.ix,pt.iy]);
+      if(TR.scalePts.length===2){const d=prompt("Real-world distance between those two points, in feet:");const ft=parseFloat(d);
+        if(isFinite(ft)&&ft>0){const a=TR.scalePts[0],b=TR.scalePts[1];TR.pxPerFt=Math.hypot(a[0]-b[0],a[1]-b[1])/ft;status(`Scale set: ${TR.pxPerFt.toFixed(2)} px/ft. Now “2 · Trace lot”.`);}
+        else{TR.scalePts=[];status("Invalid distance — Set scale again.");}}
+      render();
+    } else if(TR.mode==="trace"){TR.verts.push([pt.ix,pt.iy]);render();}}
+
+  // pointer gestures (mouse + touch unified)
+  let lastPos=null,moveAccum=0,multi=false,pinch=null,panned=false;
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  svg.addEventListener("pointerdown",e=>{e.preventDefault();try{svg.setPointerCapture(e.pointerId);}catch(_){}
+    TR.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(TR.ptrs.size===2){multi=true;hideLoupe();const ps=[...TR.ptrs.values()];pinch={d:dist(ps[0],ps[1]),mx:(ps[0].x+ps[1].x)/2,my:(ps[0].y+ps[1].y)/2};}
+    else{multi=false;panned=false;moveAccum=0;lastPos={x:e.clientX,y:e.clientY};TR.cand=svgPt(e);showLoupe(TR.cand);}});
+  svg.addEventListener("pointermove",e=>{if(!TR.ptrs.has(e.pointerId))return;TR.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(TR.ptrs.size>=2){const ps=[...TR.ptrs.values()];const nd=dist(ps[0],ps[1]),nmx=(ps[0].x+ps[1].x)/2,nmy=(ps[0].y+ps[1].y)/2;const r=svg.getBoundingClientRect();zoomAt(pinch.mx-r.left,pinch.my-r.top,nd/pinch.d);TR.tx+=(nmx-pinch.mx);TR.ty+=(nmy-pinch.my);pinch={d:nd,mx:nmx,my:nmy};render();return;}
+    const dx=e.clientX-lastPos.x,dy=e.clientY-lastPos.y;moveAccum+=Math.hypot(dx,dy);lastPos={x:e.clientX,y:e.clientY};
+    if(e.pointerType==="mouse"&&e.buttons){TR.tx+=dx;TR.ty+=dy;panned=true;render();}
+    TR.cand=svgPt(e);showLoupe(TR.cand);});
+  const up=e=>{if(!TR.ptrs.has(e.pointerId))return;const wasMulti=multi;TR.ptrs.delete(e.pointerId);try{svg.releasePointerCapture(e.pointerId);}catch(_){}
+    if(TR.ptrs.size>=1){if(TR.ptrs.size===1){const p=[...TR.ptrs.values()][0];lastPos={x:p.x,y:p.y};}return;}
+    hideLoupe();if(wasMulti){multi=false;return;}
+    if(e.pointerType==="mouse"&&moveAccum>6)return; // was a pan
+    placeAt(TR.cand||svgPt(e));};
+  svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+  svg.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,e.deltaY<0?1.15:1/1.15);},{passive:false});
+
+  $("tr_close").onclick=closeTracer;
+  $("tr_scale").onclick=()=>{TR.mode="scale";TR.scalePts=[];status("Scale: mark point 1, then point 2 (zoom in first for accuracy).");render();};
+  $("tr_trace").onclick=()=>{if(!TR.pxPerFt){status("Set the scale first.");return;}TR.mode="trace";status("Mark each corner in order. One finger places; two fingers pan/zoom.");};
+  $("tr_undo").onclick=()=>{if(TR.mode==="trace")TR.verts.pop();else if(TR.mode==="scale")TR.scalePts.pop();render();};
+  $("tr_clear").onclick=()=>{TR.verts=[];TR.scalePts=[];TR.pxPerFt=0;TR.mode="idle";status("Cleared. Set scale to begin.");render();};
+  $("tr_apply").onclick=()=>applyTrace();
+  $("tr_zin").onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.width/2,r.height/2,1.3);};
+  $("tr_zout").onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.width/2,r.height/2,1/1.3);};
+  $("tr_fit").onclick=fit;
+  $("tr_loupeBtn").onclick=()=>{TR.loupe=!TR.loupe;$("tr_loupeBtn").style.opacity=TR.loupe?"1":"0.45";if(!TR.loupe)hideLoupe();};
+}
+function applyTrace(){
+  if(!TR.pxPerFt){$("tr_status").textContent="Set the scale first.";return;}
+  if(TR.verts.length<3){$("tr_status").textContent="Trace at least 3 corners.";return;}
+  const ox=TR.verts[0][0], oy=TR.verts[0][1];
+  const coords=TR.verts.map(p=>{const xf=(p[0]-ox)/TR.pxPerFt, yf=(oy-p[1])/TR.pxPerFt; return `${xf.toFixed(2)},${yf.toFixed(2)}`;}).join("\n");
+  $("polyCoords").value=coords;
+  setSeg("boundaryMode","boundaryMode","coords");
+  $("mode_coords").style.display="";$("mode_bearing").style.display="none";$("mode_trace").style.display="none";
+  closeTracer();
+  compute();
+}
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+</script>
+</body>
+</html>
