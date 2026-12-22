@@ -1,13 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Zoning Envelope Calculator — Banji Awosika Architect P.C.</title>
-<meta name="description" content="NYC zoning envelope for new buildings — maximum floor area, lot coverage, yards, height and density, sourced from the current Zoning Resolution (Art. II Ch. 3, amended 12/5/2024)." />
-<meta name="theme-color" content="#16202b" />
-<link rel="manifest" href="manifest.webmanifest" />
-<link rel="apple-touch-icon" href="icon-192.png" />
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Zoning envelope calculator</title>
+<meta name="claude:search" content="A New York City zoning envelope calculator for new buildings and alterations. Enter the lot, district and floors to get maximum floor area, coverage, yards, height, dwelling units and parking, with plan, section and axonometric diagrams in a blueprint drafting style. Projects can be saved and reopened, and the analysis saved as a PDF. Also called a FAR calculator or bulk analysis tool.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#16202b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   @font-face{font-family:"Saira Condensed";font-weight:500;font-style:normal;font-display:swap;src:url("vendor/fonts/saira-condensed-latin-500-normal.woff2") format("woff2")}
   @font-face{font-family:"Saira Condensed";font-weight:600;font-style:normal;font-display:swap;src:url("vendor/fonts/saira-condensed-latin-600-normal.woff2") format("woff2")}
@@ -24,14 +23,14 @@
     --accent:#c8502f;--accent-soft:#f7e9e3;--flag:#9a6a00;--flag-soft:#fbf2dd;--ok:#2f6f4f;
     --shadow:0 1px 0 rgba(22,32,43,.04),0 8px 28px -18px rgba(22,32,43,.45);--r:10px;
   }
-  *{box-sizing:border-box}html,body{margin:0}
+  *{box-sizing:border-box}html,body{margin:0}:root{color-scheme:light}
   body{
     background:linear-gradient(transparent 0 calc(100% - 1px),var(--line-soft) calc(100% - 1px)) 0 0/100% 28px,
       linear-gradient(90deg,transparent 0 calc(100% - 1px),var(--line-soft) calc(100% - 1px)) 0 0/28px 100%,var(--paper);
     color:var(--ink);font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-    font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;padding:0 0 64px;
+    font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-block:0 64px;overflow-x:clip;
   }
-  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+  .wrap{max-width:1180px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
   .mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
   header.titleblock{border-bottom:2px solid var(--ink);background:var(--sheet)}
   .tb-inner{display:flex;align-items:stretch;flex-wrap:wrap}
@@ -129,23 +128,60 @@
   .sh-sub{font-size:10px;color:#46535f;font-family:"IBM Plex Mono",monospace}
   .sh-title{grid-column:1/-1;font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#1f4e79;border-top:1px solid var(--line);padding-top:6px}
   .sheetfoot{display:none;margin-top:14px;padding-top:8px;border-top:1px solid #16202b;font-size:9px;line-height:1.5;color:#46535f}
+
+  .grid>*,.row2>*,.row3>*,.frow>*,.tb-cell{min-width:0}
+  .rev-strip summary{cursor:pointer;color:var(--blue);font-weight:600}
+  .resetbtn.alt{border-color:var(--blue);color:var(--blue)}.resetbtn.alt+.resetbtn{margin-left:0}.resetbtn.alt:hover{background:var(--blue)}
+  .warnbox{border:1px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+  .fc{display:block}.fl{display:none}
+  .resline{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+  button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .ov{position:fixed;inset:0;z-index:10000;background:rgba(16,32,43,.6);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+  .dlg{background:var(--sheet);border-radius:12px;width:100%;max-width:460px;max-height:85%;overflow:auto;padding:18px}
+  .dlg h3{font-family:"Saira Condensed",sans-serif;font-size:22px;margin:0 0 10px}.dlg p{margin:0 0 12px;color:var(--ink-soft)}.dlg input{font-size:16px}
+  .drow{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.btn{min-height:44px}.btn.danger{background:var(--accent);border-color:var(--accent)}
+  .prow{display:flex;align-items:center;border-bottom:1px solid var(--line-soft)}.popen{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:10px 0;cursor:pointer;min-height:52px}
+  .popen b,.popen span{display:block;overflow-wrap:anywhere}.popen span{font-size:13px;color:var(--ink-soft)}
+  .prow .fx{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;min-height:44px;padding:0 8px;cursor:pointer}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:10001;background:var(--ink);color:#fff;padding:11px 16px;border-radius:9px;font-size:14px;width:max-content;max-width:calc(100% - 32px)}
+  .mbar{display:none}
+  .sb-toggle input{width:auto}.results .scap{font-weight:600;font-size:17px;color:var(--blue)}
+  @media(max-width:900px){
+    body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+    .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--ink);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+    .mbar button{flex:1;border:0;background:none;color:#fff;font:600 15px "Saira Condensed",sans-serif;min-height:52px;cursor:pointer}.mbar button+button{border-left:1px solid rgba(255,255,255,.18)}
+    input,select,textarea,.frow input,#polyCoords,#bearingCoords{font-size:16px!important}.seg button{min-height:44px;font-size:14px}.resetbtn{min-height:40px}
+  }
+  @media(max-width:600px){
+    .tb-inner{display:grid;grid-template-columns:minmax(0,1fr) auto}.tb-cell{padding:8px 0;border:0}.tb-title{grid-column:1/-1;grid-row:2;border-top:1px solid var(--line)}
+    .grid{margin-top:14px}.pbody{padding:14px 12px}
+    label.field>.lab{letter-spacing:.05em;font-size:12px;flex-wrap:wrap;gap:2px 6px}.row2{align-items:end}
+    .fhead{display:none}.frow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);gap:6px;padding:8px 0;border-bottom:1px solid var(--line);position:relative}
+    .fl{display:block;font-size:12px;color:var(--ink-soft)}.fc-label{grid-column:1/3}.fc-units{grid-column:3;grid-row:1;padding-right:44px}.frow .fx{position:absolute;right:0;top:22px;width:40px;height:44px;font-size:24px}
+    .frow input{padding:8px}
+    .resline{grid-template-columns:minmax(0,1fr) minmax(0,48%)}.resline .rl-v{white-space:normal;font-size:16px;overflow-wrap:anywhere}.resline .rl-meta{font-size:13px}
+    .chip{font-size:11px}.summary .srow{gap:14px 24px}.actions .btn{flex:1 1 44%}
+  }
 </style>
-</head>
-<body>
+</head><body>
 <header class="titleblock"><div class="wrap"><div class="tb-inner">
   <div class="tb-cell tb-firm"><div class="nm">Banji Awosika Architect P.C.</div><div class="sub">Olabanji Awosika, R.A. · Jamaica, Queens, NY</div></div>
-  <div class="tb-cell tb-title"><div class="eyebrow">Zoning Analysis · New Building</div><h1>Zoning Envelope Calculator</h1></div>
-  <div class="tb-cell tb-sheet"><div class="lbl">Revision</div><div class="val">REV 19</div></div>
+  <div class="tb-cell tb-title"><div class="eyebrow">New building &amp; alteration</div><h1>Zoning Envelope Calculator</h1></div>
+  <div class="tb-cell tb-sheet"><div class="lbl">Revision</div><div class="val">REV 22</div></div>
 </div></div></header>
 
-<div class="wrap"><div class="rev-strip">
-  <strong>Rev 19 · </strong>axonometric massing diagram — isometric exterior view of the proposed building on the lot (stepped floors read in 3D, dashed buildable footprint on the ground plane, height dimension, FRONT/STREET cue). Plus the proposed building model — enter each floor as width × depth and/or area (W×D auto-computes the area); the Proposed plan uses the ground floor’s true W×D, the section draws every floor at its own depth, and a “Proposed building — checked against the maximums” block reports FA, FAR, footprint, coverage, units, height and envelope fit as OK/OVER. Save/load now keeps your floors.
-</div></div>
+<div class="wrap"><details class="rev-strip"><summary>What is in Rev 22</summary>
+  <strong>Rev 22 · </strong>phone version: projects saved to your account, PDF sheet, larger inputs. Drawings corrected: cellar shows in the section, axonometric is seen from the street, alteration plan is in true proportion, narrow-lot labels no longer overlap. <strong>Rev 21 · </strong>corner lots restructured (§23-32/§23-344): two front yards (one per street) + side yards on the remaining lot lines, NO rear yard — the buildable envelope, coverage, results and every diagram update in both New Building and Alteration modes. Labeled existing-building inputs matching the plan edges (corner-aware), legend on the alteration plan, extension drawn attached (shares the existing rear wall, flush). Plus Alteration / enlargement mode — locate the existing building by its yard distances, enter existing floors + cellar for existing zoning/gross FA, and the app reports the remaining FA budget, available extension zones (hatched on a dedicated alteration plan), grandfathered non-compliance (remains — never a violation), and checks the proposed extension and combined building against the maximums. Section &amp; axonometric draw existing (grey) + extension (blue), rear or rooftop. Plus the axonometric and proposed model — enter each floor as width × depth and/or area (W×D auto-computes the area); the Proposed plan uses the ground floor’s true W×D, the section draws every floor at its own depth, and a “Proposed building — checked against the maximums” block reports FA, FAR, footprint, coverage, units, height and envelope fit as OK/OVER. Save/load now keeps your floors.
+</details></div>
 
-<div class="wrap"><div class="grid">
+<div class="wrap"><div class="grid" id="top">
   <section class="panel noprint" aria-label="Inputs">
-    <div class="phead"><span class="idx">01</span><h2>Lot, District &amp; Building</h2><button type="button" id="resetTop" class="resetbtn">Reset all</button></div>
+    <div class="phead"><span class="idx">01</span><h2>Lot, District &amp; Building</h2><button type="button" id="openTop" class="resetbtn alt">Projects</button><button type="button" id="resetTop" class="resetbtn">Reset all</button></div>
     <div class="pbody">
+      <div class="seg" id="appMode" role="group" aria-label="Analysis mode" style="margin-bottom:12px">
+        <button type="button" data-v="new" aria-pressed="true">New building</button>
+        <button type="button" data-v="alt" aria-pressed="false">Alteration / enlargement</button>
+      </div>
       <label class="field"><span class="lab">Zoning District</span><select id="district"></select></label>
       <label class="field"><span class="lab">Lot Area <span class="hint" title="Total zoning-lot area in square feet, from your survey.">sq ft</span></span>
         <input id="lotArea" class="mono" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 2503" /></label>
@@ -246,9 +282,32 @@
         </div>
       </details>
 
+      <div class="stackblock" id="altBlock" style="display:none">
+        <div class="sb-head"><span class="sb-title">Existing building</span></div>
+        <p class="sb-note">Locate the existing building by its distances from each lot line; the existing footprint computes from them. Enter each existing floor (W × D and/or area) plus the cellar/basement for existing zoning and gross totals. <b>Existing conditions remain as of right</b> — all OK/OVER checks apply to the proposed extension only.</p>
+        <div class="pgrp">Position — distance from each lot line to the building wall (ft)</div>
+        <div class="row2">
+          <label class="field"><span class="lab" id="labExF">Front (street, bottom) → building</span><input id="exFront" class="mono" type="number" step="0.01" min="0" placeholder="e.g. 15"></label>
+          <label class="field"><span class="lab" id="labExR">Rear (top) → building</span><input id="exRear" class="mono" type="number" step="0.01" min="0" placeholder="e.g. 35"></label>
+        </div>
+        <div class="row2">
+          <label class="field"><span class="lab" id="labExL">Left side → building</span><input id="exSideL" class="mono" type="number" step="0.01" min="0" placeholder="e.g. 5"></label>
+          <label class="field"><span class="lab" id="labExRt">Right side → building</span><input id="exSideR" class="mono" type="number" step="0.01" min="0" placeholder="e.g. 3.33"></label>
+        </div>
+        <p class="sb-note" style="margin-top:2px">Edges match the plan diagram: <b>front/street at the bottom</b>, rear at the top, left and right as drawn. On a corner lot the left edge is the second street.</p>
+        <div class="pgrp">Existing floors</div>
+        <div id="exFloorRows"></div>
+        <button type="button" class="btn ghost" id="addExFloor" style="padding:6px 12px;font-size:12px;margin-bottom:8px">+ Add existing floor</button>
+        <div class="row2">
+          <label class="field"><span class="lab">Existing cellar / basement area (sf)</span><input id="exCellArea" class="mono" type="number" step="1" min="0" placeholder="e.g. 933"></label>
+          <label class="field"><span class="lab">Existing cellar height (ft) <span class="hint" title="Drawn below grade in the section.">for section</span></span><input id="exCellH" class="mono" type="number" step="0.5" min="0" placeholder="e.g. 8"></label>
+        </div>
+        <div id="exTotals" class="ftotals"></div>
+      </div>
+
       <div class="stackblock" id="stackblock">
         <div class="sb-head">
-          <span class="sb-title">Floors &amp; massing</span>
+          <span class="sb-title" id="sbTitle">Floors &amp; massing</span>
           <label class="sb-toggle"><input type="checkbox" id="showStack" checked> show section</label>
         </div>
         <div class="row2">
@@ -307,13 +366,16 @@
   </section>
 
   <section aria-label="Results" id="resultsWrap">
-    <div class="panel"><div class="phead"><span class="idx">02</span><h2>Maximum Envelope — New Building</h2></div>
+    <div class="panel"><div class="phead"><span class="idx">02</span><h2>Results</h2></div>
       <div class="pbody" id="results"><div class="empty">Enter a lot area and district to generate the maximum buildable envelope.</div></div>
     </div>
   </section>
 </div></div>
 
+<nav class="mbar noprint" aria-label="Jump to"><button type="button" id="goIn">Inputs</button><button type="button" id="goOut">Results</button><button type="button" id="goPr">Projects</button></nav>
+<div id="toast" role="status" hidden></div>
 <script>
+const escH=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 /* ============================================================================
    DISTRICT DATA — sourced from NYC Zoning Resolution, Article II, Chapter 3,
    as amended 12/5/2024 (City of Yes for Housing Opportunity).
@@ -373,7 +435,7 @@ const REF={
  park:{t:"Parking — City of Yes zones",u:"https://www.nyc.gov/site/planning/plans/city-of-yes/city-of-yes-housing-opportunity.page"}
 };
 
-const S={config:"detached",lotType:"interior",street:"wide",parkZone:"2",boundaryMode:"coords",edgeRoles:[],_edgeN:0,floors:[{label:"1st Floor",w:"",d:"",area:"",units:""},{label:"2nd Floor",w:"",d:"",area:"",units:""}]};
+const S={appMode:"new",config:"detached",lotType:"interior",street:"wide",parkZone:"2",boundaryMode:"coords",edgeRoles:[],_edgeN:0,floors:[{label:"1st Floor",w:"",d:"",area:"",units:""},{label:"2nd Floor",w:"",d:"",area:"",units:""}],exFloors:[{label:"1st Floor",w:"",d:"",area:"",units:""},{label:"2nd Floor",w:"",d:"",area:"",units:""}]};
 const $=id=>document.getElementById(id);
 /* Parking ratios — §25-222 (Zone 2) and §25-232 (Zone 3). %=percent of units that need a space.
    Zone 2: affordable/senior/ADU = 0%. waiver C = if computed spaces <= C, none required. */
@@ -630,8 +692,20 @@ function compute(){
   const covFootprint=covPct>0?covPct/100*area:null;
   // side yards: §23-334-adjusted when active, else symmetric from the param × count
   const narrowActive=!!D.narrowRed;
-  const sideA=narrowActive?D.sideA:(D.sideCount>0?num("p_side"):0);
-  const sideB=narrowActive?D.sideB:(D.sideCount===2?num("p_side"):0);
+  let sideA=narrowActive?D.sideA:(D.sideCount>0?num("p_side"):0);
+  let sideB=narrowActive?D.sideB:(D.sideCount===2?num("p_side"):0);
+  // ---- CORNER LOT (§23-32 / §23-344): two front yards (one per street) + side yards on the remaining
+  //      lot lines; NO rear yard within 100 ft of the corner. Left edge = second street (front yard);
+  //      the rear-position lot line takes a side yard instead of a rear yard.
+  let corner2ndFront=0, cornerRearSide=0;
+  if(D.corner){
+    const se=D.sideCount>0?num("p_side"):0;         // per-side value from the district param
+    corner2ndFront=front;                            // second street: same front-yard requirement
+    cornerRearSide=se;
+    sideA=corner2ndFront;                            // left edge = STREET 2 front yard
+    sideB=se;                                        // right edge = side yard
+    rear=se;                                         // rear-position lot line = side yard, not rear
+  }
   const totalSide=sideA+sideB;
   // yard-bound footprint: (width − side yards) × (depth − front − rear). Often binding on narrow lots.
   const yardFootprint=(w>0&&dpth>0)?Math.max(0,w-totalSide)*Math.max(0,dpth-front-rear):null;
@@ -655,14 +729,47 @@ function compute(){
   const cell = cellarCheck(num("cellH"),num("cellAbove"));
   // buildable envelope dims for fit checks & derived depths
   const envW=Math.max(0,w-totalSide), envD=Math.max(0,dpth-front-rear);
+  // ---- ALT MODE: existing building model (grandfathered — informational only) ----
+  const isAlt = S.appMode==="alt";
+  // corner-aware labels for the existing-building inputs (edges match the plan diagram)
+  if($("labExF")){
+    $("labExF").textContent = "Front (street, bottom) → building";
+    $("labExL").textContent = D.corner ? "Left = STREET 2 → building" : "Left side → building";
+    $("labExRt").textContent = "Right side → building";
+    $("labExR").textContent = D.corner ? "Rear-position side (top) → building" : "Rear (top) → building";
+  }
+  let EX=null;
+  if(isAlt){
+    const dF=num("exFront"),dR=num("exRear"),dL=num("exSideL"),dRt=num("exSideR");
+    const exW=(w>0)?Math.max(0,w-dL-dRt):0, exD=(dpth>0)?Math.max(0,dpth-dF-dR):0;
+    const efl=S.exFloors.map(f=>{
+      const wIn=+f.w||0,dIn=+f.d||0;
+      const areaEff=(wIn>0&&dIn>0)?wIn*dIn:(+f.area||0);
+      const footW=wIn>0?wIn:(exW>0?exW:envW);
+      const footD=dIn>0?dIn:(footW>0?areaEff/footW:0);
+      return {label:escH((f.label||"Floor").trim()),area:areaEff,units:+f.units||0,footW,footD};
+    }).filter(f=>f.area>0);
+    const exCellAr=num("exCellArea");
+    const cellCounts=cell?!cell.cellar:false;
+    const exFA=efl.reduce((s,f)=>s+f.area,0)+(cellCounts?exCellAr:0);
+    const exGross=efl.reduce((s,f)=>s+f.area,0)+exCellAr;
+    const exUnits=efl.reduce((s,f)=>s+f.units,0);
+    const exH=efl.length*(num("f2f")||0);
+    // available extension strips (positive = room beyond required yard) & grandfathered encroachments (negative)
+    const zones={rear:dR-rear, front:dF-front, left:dL-sideA, right:dRt-sideB};
+    EX={dF,dR,dL,dRt,exW,exD,efl,exCellAr,cellCounts,exFA,exGross,exUnits,exH,zones,
+        placeRear:zones.rear>0.5, remaining:zfa-exFA};
+    if($("exTotals")) $("exTotals").innerHTML = efl.length?`Existing zoning FA <b>${fmt(exFA)}</b> sf · gross ${fmt(exGross)} sf · ${exUnits} unit${exUnits===1?'':'s'} · ${efl.length} floors · footprint ${fmt1(exW)}′ × ${fmt1(exD)}′`:`Enter existing floors above.`;
+  } else if($("exTotals")){$("exTotals").innerHTML="";}
   let manual;
   {
+    const defW = (isAlt && EX && EX.exW>0) ? EX.exW : envW;   // extension defaults to the existing building's width
     const fl=S.floors.map(f=>{
       const wIn=+f.w||0, dIn=+f.d||0;
       const areaEff = (wIn>0&&dIn>0) ? wIn*dIn : (+f.area||0);
-      const footW = wIn>0 ? wIn : envW;                                  // no width given → assume full buildable width
-      const footD = dIn>0 ? dIn : (footW>0 ? areaEff/footW : 0);         // no depth given → derive from area
-      return {label:(f.label||"Floor").trim(),area:areaEff,units:+f.units||0,footW,footD,
+      const footW = wIn>0 ? wIn : defW;
+      const footD = dIn>0 ? dIn : (footW>0 ? areaEff/footW : 0);
+      return {label:escH((f.label||"Floor").trim()),area:areaEff,units:+f.units||0,footW,footD,
               fitW:envW>0?footW<=envW+0.01:true, fitD:envD>0?footD<=envD+0.01:true};
     });
     const zoningSum=fl.reduce((s,f)=>s+f.area,0), unitsTotal=fl.reduce((s,f)=>s+f.units,0);
@@ -674,12 +781,15 @@ function compute(){
     if($("floorTotals")){const m=manual;
       $("floorTotals").innerHTML=`Zoning FA <b>${fmt(m.zoningUsed)}</b> / ${fmt(m.max)} sf · <span class="${m.over?'over':'ok'}">${m.over?fmt(m.zoningUsed-m.max)+' OVER':fmt(m.remaining)+' left'}</span><br>Gross ${fmt(m.grossUsed)} sf · ${m.unitsTotal} unit${m.unitsTotal===1?'':'s'} · ${m.fl.length} floors${m.cellAr>0?` · lower level ${m.cellCountsZoning?'counts (basement)':'excluded (cellar)'}`:''}${m.misfit.length?`<br><span class="over">${m.misfit.join(", ")} exceed${m.misfit.length===1?'s':''} the buildable envelope</span>`:''}`;}
   }
-  let pkUnits = manual.unitsTotal>0 ? manual.unitsTotal : num("pkUnits");
-  if(!pkUnits) pkUnits = units>0?units:(["detached","semi","zero","attached"].includes(S.config)?2:0);
+  let pkUnits = num("pkUnits");
+  if(!pkUnits){
+    const tblUnits = manual.unitsTotal + (isAlt&&EX?EX.exUnits:0);
+    pkUnits = tblUnits>0 ? tblUnits : (units>0?units:(["detached","semi","zero","attached"].includes(S.config)?2:0));
+  }
   const park = pkUnits>0 ? parkingCalc(D.k,S.parkZone,pkUnits,num("pkAff"),num("pkSr"),num("pkAdu"),area,w,D.low,D.qual) : null;
 
   const today=new Date().toLocaleDateString("en-US",{year:"numeric",month:"2-digit",day:"2-digit"});
-  const pj=id=>{const v=$(id)&&$(id).value.trim();return v||"";};
+  const pj=id=>{const v=$(id)&&$(id).value.trim();return escH(v||"");};
   const sheetHead=`<div class="sheethead">
     <div class="sh-firm"><b>BANJI AWOSIKA ARCHITECT P.C.</b><br>140-23 Queens Blvd, Jamaica, NY 11435 · Tel 1(718) 657 5004</div>
     <div class="sh-meta">
@@ -688,13 +798,14 @@ function compute(){
     </div>
     <div class="sh-title">Maximum Buildable Envelope — Zoning Analysis</div>
   </div>`;
-  let html=sheetHead+`<div class="summary">
+  let html=sheetHead+(S.lotType==="through"?`<div class="warnbox"><b>Through lot is not modelled yet.</b> The figures and diagrams below use interior-lot yards. A through lot needs a front yard on each street and, if 110 ft deep or more, a rear yard equivalent in the middle (§23-343). Do not rely on this envelope.</div>`:"")+`<div class="summary">
     <div class="scap">Maximum zoning floor area · ${D.k}${D.qual?' · qualifying':''}</div>
     <div class="hero ${D.qual?'heroaccent':''}">${fmt(zfa)}<span class="u">sq ft</span></div>
     <div class="srow">
       <div class="sitem"><div class="k">Max FAR</div><div class="v">${fmt1(far)}</div></div>
       ${footprint!==null?`<div class="sitem"><div class="k">Max footprint</div><div class="v">${fmt(footprint)} sf</div></div>`:''}
       ${units>0?`<div class="sitem"><div class="k">Max units</div><div class="v">${units}</div></div>`:''}
+      ${isAlt&&EX&&EX.efl.length?`<div class="sitem"><div class="k">Remaining FA</div><div class="v">${EX.remaining>=0?fmt(EX.remaining)+' sf':'0 sf'}</div></div>`:''}
       ${maxH>0?`<div class="sitem"><div class="k">Max height</div><div class="v">${fmt(maxH)}′</div></div>`:D.sky?`<div class="sitem"><div class="k">Max height</div><div class="v">SEP</div></div>`:''}
     </div>
     ${D.qual?`<div class="ctx"><b>Qualifying column applied</b> — affordable/senior or qualifying residential site. Requires the affordability/eligibility tests of §23-21/§23-22 to be met.</div>`:''}
@@ -711,10 +822,11 @@ function compute(){
   html+=line("Maximum dwelling units",ref(REF.du),`${units} unit${units===1?'':'s'}`,unitBasis,unitCalc?CALC:VFY);
   if(commFloor!==null) html+=line("Commercial floor area (overlay)",`C1/C2 ground floor · `+ref(D.low?REF.farLow:REF.farMid),`${fmt(commFloor)} sf`,`${fmt1(num("p_cfar"))} FAR × ${fmt(area)} sf`,CALC);
 
-  html+=line("Required front yard",ref(REF.front),front>0?`${fmt1(front)} ft`:(D.low?`0`:`0 — street wall`),``,VFY);
-  const sideVal = D.sideCount===0 ? `0` : (narrowActive && D.sideCount===2 ? `${fmt1(sideA)} + ${fmt1(sideB)} ft` : `${fmt1(sideA)} ft${D.sideCount===2?' ×2':''}`);
-  html+=line("Required side yard",ref(REF.side)+(D.side.note?` · ${D.side.note}`:''),sideVal,totalSide>0?`${fmt1(totalSide)} ft total`:'',VFY);
-  html+=line("Required rear yard",ref(REF.rear)+(D.corner?` · corner may be exempt within 100′`:''),`${fmt1(rear)} ft`,`≤75 ft height`,VFY);
+  html+=line("Required front yard",ref(REF.front)+(D.corner?` · corner lot — one per street`:''),front>0?`${fmt1(front)} ft${D.corner?' ×2 streets':''}`:(D.low?`0`:`0 — street wall`),D.corner?`front + second street (left edge)`:'',VFY);
+  const sideVal = D.corner ? `${fmt1(sideB)} ft ×2` : (D.sideCount===0 ? `0` : (narrowActive && D.sideCount===2 ? `${fmt1(sideA)} + ${fmt1(sideB)} ft` : `${fmt1(sideA)} ft${D.sideCount===2?' ×2':''}`));
+  html+=line("Required side yard",ref(REF.side)+(D.side.note&&!D.corner?` · ${D.side.note}`:'')+(D.corner?` · on the two non-street lot lines (right edge + rear-position line)`:''),sideVal,D.corner?`${fmt1(sideB+cornerRearSide)} ft total`:(totalSide>0?`${fmt1(totalSide)} ft total`:''),VFY);
+  if(D.corner) html+=line("Required rear yard",`none — corner lot within 100′ of the intersection · §23-344`,`0 ft`,`side yard ${fmt1(cornerRearSide)}′ applies at the rear-position lot line instead`,VFY);
+  else html+=line("Required rear yard",ref(REF.rear),`${fmt1(rear)} ft`,`≤75 ft height`,VFY);
   if(shallow) html+=line("Shallow-lot adjustment",`§23-342/§23-363 · ${fmt1(dpth)}′ deep (${fmt1(shallow.under)}′ under 95′) — one input, two effects`,`rear −${fmt1(shallow.rearRed)}′ · cov +${fmt1(shallow.covBonus)}%`,`rear ${fmt1(shallow.rearBase)}→${fmt1(rear)}′ · cov ${fmt1(shallow.covPctBase)}→${fmt1(covPct)}%${shallow.covCapped?' (90% cap)':''}`,VFY);
   const distB=num("distBldg");
   if(distB>0){
@@ -729,8 +841,37 @@ function compute(){
   if(poly) html+=line("Lot area from boundary",`shoelace of ${poly.pts.length} vertices · §23-363 irregular-angle depth`,`${fmt(poly.area)} sf`,`overrides entered area`,CALC);
 
   const showStack = $("showStack") && $("showStack").checked;
-  // ---- PROPOSED BUILDING — zoning calculation vs the maximums ----
-  if(manual.fl.some(f=>f.area>0)){
+  if(isAlt && EX){
+    // ---- ALTERATION / ENLARGEMENT — existing remains; checks apply to the extension ----
+    const extFA=manual.zoningUsed, extUnits=manual.unitsTotal;
+    const combFA=EX.exFA+extFA, combUnits=EX.exUnits+extUnits;
+    html+=`<div class="scap" style="margin-top:14px">Alteration — existing building (remains as of right)</div>`;
+    if(EX.efl.length){
+      html+=line("Existing building",`${EX.efl.length} floor${EX.efl.length===1?'':'s'} · footprint ${fmt1(EX.exW)}′ × ${fmt1(EX.exD)}′${EX.exUnits>0?` · ${EX.exUnits} unit${EX.exUnits===1?'':'s'}`:''}`,`${fmt(EX.exFA)} sf`,`existing zoning floor area`,VFY);
+      if(EX.exCellAr>0) html+=line("Existing gross floor area",`incl. lower level ${EX.cellCounts?'(basement, counts)':'(cellar, excluded)'}`,`${fmt(EX.exGross)} sf`,``,CALC);
+      if(EX.exH>0) html+=line("Existing height",`${EX.efl.length} × ${fmtD(num("f2f"))}′ floor-to-floor`,`${fmtD(EX.exH)} ft`,maxH>0?(EX.exH>maxH?`exceeds current max ${fmt(maxH)}′ — remains`:`${fmtD(maxH-EX.exH)}′ available under max ${fmt(maxH)}′`):'',VFY);
+      html+=line("Remaining floor-area budget",`max ${fmt(zfa)} sf − existing ${fmt(EX.exFA)} sf`,EX.remaining>=0?`${fmt(EX.remaining)} sf`:`none`,EX.remaining>=0?`available for enlargement`:`existing exceeds current max by ${fmt(-EX.remaining)} sf — remains; no as-of-right enlargement`,EX.remaining>=0?CALC:WARN);
+      // grandfathered encroachments (informational, never a violation)
+      const enc=[["front",EX.zones.front,front],["rear",EX.zones.rear,rear],["left side",EX.zones.left,sideA],["right side",EX.zones.right,sideB]].filter(z=>z[2]>0&&z[1]<-0.01);
+      if(enc.length) html+=line("Existing non-compliance (remains)",`existing building sits within required yard(s) — lawful as existing; the extension may not encroach`,enc.map(z=>`${z[0]} by ${fmtD(-z[1])}′`).join(" · "),``,VFY);
+      // available extension strips
+      const zs=[["rear",EX.zones.rear,EX.exW],["front",EX.zones.front,EX.exW],["left side",EX.zones.left,EX.exD],["right side",EX.zones.right,EX.exD]].filter(z=>z[1]>0.05);
+      html+=line("Available extension zones",`beyond the existing walls, inside the required yards`,zs.length?zs.map(z=>`${z[0]} ${fmtD(z[1])}′ × ${fmtD(z[2])}′`).join(" · "):`none at grade`,zs.length?zs.map(z=>`${z[0]} ≈ ${fmt(z[1]*z[2])} sf`).join(" · "):`vertical addition only (within height limit)`,VFY);
+    } else {
+      html+=line("Existing building",`enter the existing floors in the Existing building panel`,`—`,``,VFY);
+    }
+    if(manual.fl.some(f=>f.area>0)){
+      html+=`<div class="scap" style="margin-top:14px">Proposed extension — checked against the maximums</div>`;
+      html+=line("Proposed extension FA",`sum of extension floors`,`${fmt(extFA)} sf`,EX.remaining>=0?(extFA>EX.remaining+0.01?`OVER remaining budget ${fmt(EX.remaining)} sf by ${fmt(extFA-EX.remaining)}`:`OK — within remaining ${fmt(EX.remaining)} sf`):`no budget available`,(extFA>EX.remaining+0.01)?WARN:CALC);
+      html+=line("Combined floor area",`existing + extension`,`${fmt(combFA)} / ${fmt(zfa)} sf`,combFA>zfa+0.01?`OVER max by ${fmt(combFA-zfa)} sf`:`OK — ${fmt(zfa-combFA)} sf under max`,combFA>zfa+0.01?WARN:CALC);
+      html+=line("Combined FAR",`combined FA ÷ lot area`,`${(area>0?combFA/area:0).toFixed(2)}`,(area>0&&combFA/area>far+0.005)?`OVER max ${fmt1(far)}`:`OK — max ${fmt1(far)}`,(area>0&&combFA/area>far+0.005)?WARN:CALC);
+      if(combUnits>0) html+=line("Combined dwelling units",`existing ${EX.exUnits} + extension ${extUnits}`,`${combUnits} unit${combUnits===1?'':'s'}`,combUnits>units?`OVER max ${units}`:`OK — max ${units} (§23-52)`,combUnits>units?WARN:CALC);
+      if(manual.misfit.length) html+=line("Extension envelope fit",`the extension must respect the required yards · buildable ${fmtD(envW)}′ × ${fmtD(envD)}′`,`check floors`,`${manual.misfit.join(", ")} exceed${manual.misfit.length===1?'s':''} the yard envelope`,WARN);
+      html+=line("Extension placement",`attached to the existing building (schematic assumption for the diagrams)`,EX.placeRear?`rear extension — attached`:`vertical addition — on the roof`,EX.placeRear?`shares the existing rear wall, flush within the existing side walls`:`no rear zone at grade — drawn on the roof; confirm placement`,VFY);
+      if(manual.cellAr>0) html+=line("Extension gross floor area",`incl. new lower level ${manual.cellCountsZoning?'(basement, counts)':'(cellar, excluded)'}`,`${fmt(manual.grossUsed)} sf`,``,CALC);
+    }
+  }
+  else if(manual.fl.some(f=>f.area>0)){
     const g=manual.ground, f2fP=num("f2f"), propH=manual.fl.filter(f=>f.area>0).length*(f2fP>0?f2fP:0);
     const propFAR=area>0?manual.zoningUsed/area:0, propCov=(g&&area>0)?g.area/area*100:null;
     html+=`<div class="scap" style="margin-top:14px">Proposed building — checked against the maximums</div>`;
@@ -754,23 +895,46 @@ function compute(){
   html+=`<div class="parknote"><div class="pn-h">Height basis</div><div class="pn-b">${D.hNote} <a href="${D.hRef.u}" target="_blank" rel="noopener" style="color:var(--blue)">§ →</a></div></div>`;
   // Plan diagram 1 — maximum buildable envelope (always)
   html+=planSVG(area,w,dpth,front,sideA,sideB,rear,D.corner,poly,num("distBldg"),num("setExist"),null);
-  // Plan diagram 2 — proposed building from the ground floor's W×D (or area-derived)
-  if(manual.ground) html+=planSVG(area,w,dpth,front,sideA,sideB,rear,D.corner,poly,num("distBldg"),num("setExist"),{area:manual.ground.area,w:manual.ground.footW,d:manual.ground.footD});
-  // Axonometric — proposed massing (exterior only)
-  if(manual.ground && w>0 && dpth>0){
-    const aFl=manual.fl.filter(f=>f.area>0);
-    html+=axonSVG(w,dpth,front,sideA,sideB,rear,aFl,num("f2f"),`${aFl.length} floor${aFl.length===1?'':'s'} · ${fmtD(aFl.length*num("f2f"))}′ · ground ${fmtD(manual.ground.footW)}′ × ${fmtD(manual.ground.footD)}′`);
-  }
-  // Section — floors at their own depths
-  if(showStack && manual.fl.length){
-    const f2f=num("f2f"), slab=num("slab"), cellBelow=cell?Math.max(0,num("cellH")-num("cellAbove")):0;
-    const above=manual.fl.map(f=>({label:(f.label||"Floor").toUpperCase(),h:f2f,area:f.area,d:f.footD}));
-    const cSectH=num("cellSectH");
-    const showCellar = cSectH>0 || manual.cellAr>0;
-    const cH = cSectH>0 ? cSectH : (cellBelow>0?cellBelow:(num("cellH")||9));
-    const below = showCellar ? [{label:(cell?cell.type:"Cellar").toUpperCase(),h:cH,area:manual.cellAr,d:manual.ground?manual.ground.footD:0}] : [];
-    const cap=`${manual.fl.length} floors · ${fmt(manual.zoningUsed)} / ${fmt(zfa)} sf zoning${manual.over?' · OVER':''}`;
-    html+=sectionSVG(above,below,maxH,baseH,slab,cap);
+  const f2fV=num("f2f"), slabV=num("slab"), cellBelow=cell?Math.max(0,num("cellH")-num("cellAbove")):0;
+  if(isAlt && EX){
+    // Alteration plan — existing + zones + extension
+    if(w>0&&dpth>0&&(EX.efl.length||EX.exW>0)) html+=altPlanSVG(area,w,dpth,front,sideA,sideB,rear,EX,manual.ground?{area:manual.ground.area,w:manual.ground.footW,d:manual.ground.footD}:null,D.corner);
+    // Section — existing (gray, front-anchored at its true offset) + extension (rear or rooftop)
+    if(showStack && (EX.efl.length||manual.fl.some(f=>f.area>0))){
+      const exMass={off:EX.dF,z0:0,gray:true,floors:EX.efl.map(f=>({label:f.label.toUpperCase()+" (EX)",h:f2fV,area:f.area,d:f.footD}))};
+      const extFl=manual.fl.filter(f=>f.area>0).map(f=>({label:(f.label||"Floor").toUpperCase(),h:f2fV,area:f.area,d:f.footD}));
+      const extMass=EX.placeRear?{off:EX.dF+EX.exD,z0:0,gray:false,floors:extFl}:{off:EX.dF,z0:EX.exH,gray:false,floors:extFl};
+      const exCH=num("exCellH");
+      const below=(EX.exCellAr>0||exCH>0)?[{label:(cell?cell.type:"Cellar").toUpperCase()+" (EX)",h:exCH>0?exCH:(cellBelow>0?cellBelow:8),area:EX.exCellAr,d:EX.exD,off:EX.dF}]:[];
+      const cap=`existing ${fmt(EX.exFA)} sf + extension ${fmt(manual.zoningUsed)} sf = ${fmt(EX.exFA+manual.zoningUsed)} / ${fmt(zfa)} sf${(EX.exFA+manual.zoningUsed)>zfa+0.01?' · OVER':''} · ${EX.placeRear?'rear extension':'vertical addition'}`;
+      html+=sectionSVG([exMass,extMass],below,maxH,baseH,slabV,cap);
+    }
+    // Axonometric — existing gray + extension blue
+    if(w>0&&dpth>0&&f2fV>0&&(EX.efl.length||manual.fl.some(f=>f.area>0))){
+      const exCx=EX.dL+EX.exW/2;
+      const mEx={y0:EX.dF,z0:0,gray:true,cx:exCx,floors:EX.efl};
+      const extFl2=manual.fl.filter(f=>f.area>0);
+      const mExt=EX.placeRear?{y0:EX.dF+EX.exD,z0:0,gray:false,cx:exCx,floors:extFl2}:{y0:EX.dF,z0:EX.exH,gray:false,cx:exCx,floors:extFl2};
+      html+=axonSVG(w,dpth,front,sideA,sideB,rear,[mEx,mExt],f2fV,`existing (grey) + attached extension · ${EX.placeRear?'rear':'rooftop'} placement (schematic)`);
+    }
+  } else {
+    // Plan diagram 2 — proposed building from the ground floor's W×D (or area-derived)
+    if(manual.ground) html+=planSVG(area,w,dpth,front,sideA,sideB,rear,D.corner,poly,num("distBldg"),num("setExist"),{area:manual.ground.area,w:manual.ground.footW,d:manual.ground.footD});
+    // Axonometric — proposed massing (exterior only)
+    if(manual.ground && w>0 && dpth>0){
+      const aFl=manual.fl.filter(f=>f.area>0);
+      html+=axonSVG(w,dpth,front,sideA,sideB,rear,[{y0:front,z0:0,gray:false,floors:aFl}],f2fV,`${aFl.length} floor${aFl.length===1?'':'s'} · ${fmtD(aFl.length*f2fV)}′ · ground ${fmtD(manual.ground.footW)}′ × ${fmtD(manual.ground.footD)}′`);
+    }
+    // Section — floors at their own depths
+    if(showStack && manual.fl.length){
+      const above=manual.fl.map(f=>({label:(f.label||"Floor").toUpperCase(),h:f2fV,area:f.area,d:f.footD}));
+      const cSectH=num("cellSectH");
+      const showCellar = cSectH>0 || manual.cellAr>0;
+      const cH = cSectH>0 ? cSectH : (cellBelow>0?cellBelow:(num("cellH")||9));
+      const below = showCellar ? [{label:(cell?cell.type:"Cellar").toUpperCase(),h:cH,area:manual.cellAr,d:manual.ground?manual.ground.footD:0,off:0}] : [];
+      const cap=`${manual.fl.length} floors · ${fmt(manual.zoningUsed)} / ${fmt(zfa)} sf zoning${manual.over?' · OVER':''}`;
+      html+=sectionSVG([{off:0,z0:0,gray:false,floors:above}],below,maxH,baseH,slabV,cap);
+    }
   }
 
   const pzName={"1":"Zone 1 · none","2":"Zone 2 · reduced","3":"Zone 3 · standard"}[S.parkZone];
@@ -784,13 +948,13 @@ function compute(){
 
   html+=`<div class="sheetfoot">Generated by the NYC Zoning Envelope Calculator as a drafting aid. All figures cite the NYC Zoning Resolution (Art. II, amended 12/5/2024) and are subject to verification and professional certification by the Applicant of Record. Heights and yards flagged "verify" require confirmation against the current ZR text.</div>`;
 
-  html+=`<div class="actions noprint"><button class="btn" onclick="window.print()">Print / save as PDF</button>
-    <button class="btn ghost" id="saveBtn">Save project</button><button class="btn ghost" id="loadBtn">Load saved</button><button class="btn ghost" id="resetBtn" style="border-color:var(--accent);color:var(--accent)">Reset all</button></div><div class="saved" id="savedMsg"></div>`;
+  html+=`<div class="actions noprint"><button class="btn" id="pdfBtn">Save as PDF</button>
+    <button class="btn ghost" id="saveBtn">Save project</button><button class="btn ghost" id="loadBtn">Open saved</button><button class="btn ghost" id="resetBtn" style="border-color:var(--accent);color:var(--accent)">Reset all</button></div><div class="saved" id="savedMsg"></div>`;
   html+=`<div class="disclaimer"><b>Not a determination of compliance.</b> Bulk values are sourced from the Zoning Resolution, Article II, Chapter 3, as amended 12/5/2024. Floor area, coverage, density and overlay figures are arithmetic from those inputs (<span class="chip calc">calc</span>). Yards and heights (<span class="chip verify">verify</span>) depend on lot-specific conditions — special districts, overlays, sky-exposure-plane vs Quality Housing election, wide/narrow-street position, shallow/irregular lots, historic districts, and large-site provisions. The §23-432 height table also carries street-proximity variants. As Applicant of Record, confirm every governing figure before filing. Community-facility, commercial and manufacturing districts are not yet modelled.</div>`;
 
   out.innerHTML=html;
   $("saveBtn").addEventListener("click",saveProject);$("loadBtn").addEventListener("click",loadProject);
-  $("resetBtn").addEventListener("click",resetAll);
+  $("resetBtn").addEventListener("click",resetAll);$("pdfBtn").addEventListener("click",savePDF);afterRender();
 }
 
 function planSVG(area,w,h,front,sideL,sideR,rear,corner,poly,distB,setE,proposed){
@@ -859,21 +1023,25 @@ function planSVG(area,w,h,front,sideL,sideR,rear,corner,poly,distB,setE,proposed
     const px=fx+(bw-drawW)/2, py=fy+bh-drawD;
     const pW=`${fmtD(pWidthFt)}′`, pD=`${fmtD(pDepthFt)}′`, cx=px+drawW/2, cy=py+drawD/2;
     let lbl="";
-    if(drawD>=18&&drawW>=90) lbl+=`<text x="${cx.toFixed(1)}" y="${(cy+(drawD>=34?-3:4)).toFixed(1)}" fill="#fff" font-size="12" font-weight="600" font-family="Saira Condensed,sans-serif" text-anchor="middle">PROPOSED</text>`;
+    if(drawD>=18&&drawW>=135) lbl+=`<text x="${cx.toFixed(1)}" y="${(cy+(drawD>=34?-3:4)).toFixed(1)}" fill="#fff" font-size="12" font-weight="600" font-family="Saira Condensed,sans-serif" text-anchor="middle">PROPOSED</text>`;
     else lbl+=`<text x="${(fx+bw+8).toFixed(1)}" y="${cy.toFixed(1)}" fill="${INK}" font-size="10.5" font-weight="600" font-family="Saira Condensed,sans-serif" text-anchor="start" dominant-baseline="middle">PROPOSED ${pW}×${pD}</text>`;
     if(drawD>=34&&drawW>=60) lbl+=`<text x="${cx.toFixed(1)}" y="${(py+12).toFixed(1)}" fill="#dfe9f0" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">${pW}</text>`;
     if(drawD>=50&&drawW>=40) lbl+=`<text x="${(px+drawW-9).toFixed(1)}" y="${cy.toFixed(1)}" fill="#dfe9f0" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle" transform="rotate(-90 ${(px+drawW-9).toFixed(1)} ${cy.toFixed(1)})">${pD}</text>`;
     propSVG=`<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${drawW.toFixed(1)}" height="${drawD.toFixed(1)}" fill="rgba(31,78,121,0.90)" stroke="#16202b" stroke-width="1.5"/>${lbl}${over?`<text x="${fx+bw/2}" y="${(fy-4).toFixed(1)}" fill="#c8502f" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">exceeds envelope${overW?` W+${fmtD(pWidthFt-bwFt)}′`:''}${overD?` D+${fmtD(pDepthFt-bhFt)}′`:''}</text>`:""}`;
   }
   const envFill = proposed ? "none" : "rgba(234,240,246,0.85)";
-  const buildLabel = proposed ? "" : `<text x="${fx+bw/2}" y="${fy+bh/2-7}" fill="${INK}" font-size="12" font-weight="600" font-family="Saira Condensed,sans-serif" text-anchor="middle">BUILDABLE</text>
+  const slim=bw<110;
+  const buildLabel = proposed ? "" : slim ? `<text x="${fx+bw/2+6}" y="${fy+bh/2+20}" fill="${INK}" font-size="12" font-weight="600" font-family="Saira Condensed,sans-serif" text-anchor="middle" transform="rotate(-90 ${fx+bw/2+6} ${fy+bh/2+20})">BUILDABLE</text>
+    <text x="${fx+bw/2}" y="${fy+bh-5}" fill="${INK}" font-size="10.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">${wallW}</text>
+    <text x="${fx+10}" y="${fy+bh/2+20}" fill="${INK}" font-size="10.5" font-family="IBM Plex Mono,monospace" text-anchor="middle" transform="rotate(-90 ${fx+10} ${fy+bh/2+20})">${wallH}</text>` : `<text x="${fx+bw/2}" y="${fy+bh/2-7}" fill="${INK}" font-size="12" font-weight="600" font-family="Saira Condensed,sans-serif" text-anchor="middle">BUILDABLE</text>
     <text x="${fx+bw/2}" y="${fy+12}" fill="${INK}" font-size="10.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">${wallW}</text>
     <text x="${fx+bw/2}" y="${fy+bh-5}" fill="${INK}" font-size="10.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">${wallW}</text>
     <text x="${fx+9}" y="${fy+bh/2+10}" fill="${INK}" font-size="10.5" font-family="IBM Plex Mono,monospace" text-anchor="middle" transform="rotate(-90 ${fx+9} ${fy+bh/2+10})">${wallH}</text>
     <text x="${fx+bw-9}" y="${fy+bh/2+10}" fill="${INK}" font-size="10.5" font-family="IBM Plex Mono,monospace" text-anchor="middle" transform="rotate(-90 ${fx+bw-9} ${fy+bh/2+10})">${wallH}</text>`;
-  const ySide=oy+sh*0.25; // side-yard labels 3/4 up the lot, clear of centre clutter
+  const ySide=oy+sh*(slim?0.3:0.25);
+  const sdim=(x1,x2,t,left)=>(x2-x1)>t.length*7+4?hdim(ySide,x1,x2,t):hdim(ySide,x1,x2,"")+`<text x="${left?ox-6:ox+sw+6}" y="${ySide+4}" fill="${INK}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="${left?"end":"start"}">${t}</text>`; // side-yard labels 3/4 up the lot, clear of centre clutter
   const bottomTxt = proposed
-    ? `<text x="${ox+sw/2}" y="${oy+sh+40}" fill="${GRY}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">proposed ground floor ${fmtD(pWidthFt)}′ × ${fmtD(pDepthFt)}′ = ${fmt(proposed.area)} sf · envelope ${fmtD(bwFt)}′ × ${fmtD(bhFt)}′ = ${fmt(bwFt*bhFt)} sf max</text>`
+    ? `<text x="${ox+sw/2}" y="${oy+sh+40}" fill="${GRY}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">proposed ${fmtD(pWidthFt)}′ × ${fmtD(pDepthFt)}′ = ${fmt(proposed.area)} sf · max ${fmtD(bwFt)}′ × ${fmtD(bhFt)}′ = ${fmt(bwFt*bhFt)} sf</text>`
     : `<text x="${ox+sw/2}" y="${oy+sh+40}" fill="${GRY}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">buildable footprint ${fmtD(bwFt)}′ × ${fmtD(bhFt)}′ = ${fmt(bwFt*bhFt)} sf</text>`;
   const title = proposed ? "Proposed building — ground floor within the max envelope (schematic)" : "Maximum buildable envelope — yards &amp; wall dimensions (schematic)";
   return `<div class="diagram"><div class="dcap">${title}</div>
@@ -882,20 +1050,25 @@ function planSVG(area,w,h,front,sideL,sideR,rear,corner,poly,distB,setE,proposed
     <rect x="${ox}" y="${oy}" width="${sw}" height="${sh}" fill="rgba(246,245,240,0.6)" stroke="#16202b" stroke-width="1.5"/>
     <rect x="${fx}" y="${fy}" width="${bw}" height="${bh}" fill="${envFill}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="5 3"/>
     ${buildLabel}${propSVG}
-    ${rear>0?vdim(ox+sw/2,oy,fy,`${fmtD(rear)}′ rear`,ox+sw/2+5,"start"):""}
+    ${rear>0?vdim(ox+sw/2,oy,fy,`${fmtD(rear)}′ ${corner?'side':'rear'}`,ox+sw/2+5,"start"):""}
     ${front>0?vdim(ox+sw/2,fy+bh,oy+sh,`${fmtD(front)}′ front`,ox+sw/2+5,"start"):""}
-    ${sideL>0?hdim(ySide,ox,fx,`${fmtD(sideL)}′`):""}
-    ${sideR>0?hdim(ySide,ox+sw-(sideR+setX)*sx,ox+sw,`${fmtD(sideR)}′`):""}
+    ${sideL>0?sdim(ox,fx,`${fmtD(sideL)}′${corner?' front':''}`,true):""}
+    ${sideR>0?sdim(ox+sw-(sideR+setX)*sx,ox+sw,`${fmtD(sideR)}′`,false):""}
+    <text x="${ox+sw/2}" y="${oy+sh+12}" fill="${GRY}" font-size="9" font-family="IBM Plex Mono,monospace" text-anchor="middle" letter-spacing="1">FRONT / STREET</text>
+    ${corner?`<text x="${ox-10}" y="${oy+sh/2}" fill="${GRY}" font-size="9" font-family="IBM Plex Mono,monospace" text-anchor="middle" letter-spacing="1" transform="rotate(-90 ${ox-10} ${oy+sh/2})">STREET 2</text>`:""}
     <text x="${ox+sw/2}" y="${oy+sh+24}" fill="${GRY}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">${fmtD(w)}′ wide · ${fmtD(h)}′ deep · ${fmt(area)} sf lot</text>
     ${bottomTxt}
   </svg></div>`;
 }
 
-/* Schematic SECTION — equal floors stacked against the height envelope. */
-function sectionSVG(above,below,maxH,baseH,slab,caption){
-  if(!above.length&&!below.length) return "";
+/* Schematic SECTION — one or more building masses (floors stacked) against the height envelope.
+   mass = {off: ft from front, z0: ft above grade, gray: bool, floors:[{label,h,area,d}]}  */
+function sectionSVG(masses,below,maxH,baseH,slab,caption){
+  masses=masses.filter(m=>m.floors.length);
+  if(!masses.length&&!below.length) return "";
   slab=slab>0?slab:0;
-  const proposedTop=above.reduce((s,f)=>s+f.h,0);
+  const topOf=m=>(m.z0||0)+m.floors.reduce((s,f)=>s+f.h,0);
+  const proposedTop=Math.max(0,...masses.map(topOf));
   const cellBelow=below.reduce((s,f)=>s+f.h,0);
   const envTop=maxH>0?maxH:proposedTop;
   const showTop=Math.max(proposedTop,envTop,10)*1.06;
@@ -913,30 +1086,38 @@ function sectionSVG(above,below,maxH,baseH,slab,caption){
     s+=`<line x1="${bx0}" y1="${Y(baseH).toFixed(1)}" x2="${bx1}" y2="${Y(baseH).toFixed(1)}" stroke="${ACC}" stroke-width="1" stroke-dasharray="3 3"/>`;
     s+=`<text x="${bx1+34}" y="${Y(baseH).toFixed(1)}" fill="${ACC}" font-size="10.5" font-family="IBM Plex Mono,monospace" dominant-baseline="middle">MAX BASE ${fmtD(baseH)}′</text>`;
   }
-  // horizontal axis = building depth: the deepest floor spans the full drawn width, others proportional, all front-anchored at bx0
-  const maxDep=Math.max(1,...above.map(f=>f.d||0),...below.map(f=>f.d||0));
-  const anyDep=above.some(f=>f.d>0)||below.some(f=>f.d>0);
-  const wOf=f=>anyDep&&f.d>0?bw*(f.d/maxDep):bw;
+  // horizontal axis = building depth. Span = furthest extent (offset + floor depth) across all masses; front-anchored at bx0.
+  const allF=[...masses.flatMap(m=>m.floors.map(f=>({off:m.off||0,d:f.d||0}))),...below.map(f=>({off:f.off||0,d:f.d||0}))];
+  const anyDep=allF.some(f=>f.d>0);
+  const span=Math.max(1,...allF.map(f=>f.off+(f.d||0)));
+  const X=ft=>bx0+bw*(ft/span);
   let yb=0;
-  below.forEach(f=>{const y0=Y(-yb),y1=Y(-(yb+f.h)),fw=wOf(f);
-    s+=`<rect x="${bx0}" y="${y1.toFixed(1)}" width="${fw.toFixed(1)}" height="${(y0-y1).toFixed(1)}" fill="rgba(70,83,95,0.16)" stroke="${INK}" stroke-width="1"/>`;
+  below.forEach(f=>{const y1=Y(-yb),y0=Y(-(yb+f.h));
+    const x=anyDep?X(f.off||0):bx0, fw=anyDep&&f.d>0?bw*(f.d/span):bw;
+    s+=`<rect x="${x.toFixed(1)}" y="${y1.toFixed(1)}" width="${fw.toFixed(1)}" height="${(y0-y1).toFixed(1)}" fill="rgba(70,83,95,0.16)" stroke="${INK}" stroke-width="1"/>`;
     const txt=`${f.label}${f.area?` · ${fmt(f.area)} sf`:''}`;
-    s+= fw>=150 ? `<text x="${(bx0+fw/2).toFixed(1)}" y="${((y0+y1)/2).toFixed(1)}" fill="${GRY}" font-size="10" font-family="Saira Condensed,sans-serif" text-anchor="middle" dominant-baseline="middle">${txt}</text>`
-               : `<text x="${(bx0+fw+6).toFixed(1)}" y="${((y0+y1)/2).toFixed(1)}" fill="${GRY}" font-size="10" font-family="Saira Condensed,sans-serif" text-anchor="start" dominant-baseline="middle">${txt}</text>`;
+    s+= fw>=150 ? `<text x="${(x+fw/2).toFixed(1)}" y="${((y0+y1)/2).toFixed(1)}" fill="${GRY}" font-size="10" font-family="Saira Condensed,sans-serif" text-anchor="middle" dominant-baseline="middle">${txt}</text>`
+               : `<text x="${(x+fw+6).toFixed(1)}" y="${((y0+y1)/2).toFixed(1)}" fill="${GRY}" font-size="10" font-family="Saira Condensed,sans-serif" text-anchor="start" dominant-baseline="middle">${txt}</text>`;
     yb+=f.h;});
-  let ya=0, topW=bw;
-  above.forEach(f=>{const yFloor=Y(ya),yCeil=Y(ya+f.h),fw=wOf(f);topW=fw;
-    s+=`<rect x="${bx0}" y="${yCeil.toFixed(1)}" width="${fw.toFixed(1)}" height="${(yFloor-yCeil).toFixed(1)}" fill="rgba(234,240,246,0.7)" stroke="${BLU}" stroke-width="1"/>`;
-    if(slab>0&&slab<f.h){const yslabTop=Y(ya+slab);s+=`<rect x="${bx0}" y="${yslabTop.toFixed(1)}" width="${fw.toFixed(1)}" height="${(yFloor-yslabTop).toFixed(1)}" fill="rgba(31,78,121,0.30)" stroke="${BLU}" stroke-width="1"/>`;}
-    const txt=`${f.label}${f.area?` · ${fmt(f.area)} sf`:''}`;
-    s+= fw>=150 ? `<text x="${(bx0+fw/2).toFixed(1)}" y="${(((yCeil+yFloor)/2)-1).toFixed(1)}" fill="${BLU}" font-size="10" font-family="Saira Condensed,sans-serif" text-anchor="middle" dominant-baseline="middle">${txt}</text>`
-               : `<text x="${(bx0+fw+6).toFixed(1)}" y="${(((yCeil+yFloor)/2)-1).toFixed(1)}" fill="${BLU}" font-size="10" font-family="Saira Condensed,sans-serif" text-anchor="start" dominant-baseline="middle">${txt}</text>`;
-    ya+=f.h;});
-  const rt=Y(proposedTop);
-  s+=`<polygon points="${bx0},${rt.toFixed(1)} ${(bx0+topW).toFixed(1)},${rt.toFixed(1)} ${(bx0+topW/2).toFixed(1)},${(rt-22).toFixed(1)}" fill="rgba(246,245,240,0.9)" stroke="${INK}" stroke-width="1.3"/>`;
+  masses.forEach(m=>{
+    let ya=m.z0||0, topW=bw, topX=anyDep?X(m.off||0):bx0;
+    const fillBody=m.gray?"rgba(70,83,95,0.18)":"rgba(234,240,246,0.7)";
+    const fillSlab=m.gray?"rgba(70,83,95,0.32)":"rgba(31,78,121,0.30)";
+    const strokeC=m.gray?GRY:BLU, textC=m.gray?GRY:BLU;
+    m.floors.forEach(f=>{const yFloor=Y(ya),yCeil=Y(ya+f.h);
+      const x=anyDep?X(m.off||0):bx0, fw=anyDep&&f.d>0?bw*(f.d/span):bw;topW=fw;topX=x;
+      s+=`<rect x="${x.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${fw.toFixed(1)}" height="${(yFloor-yCeil).toFixed(1)}" fill="${fillBody}" stroke="${strokeC}" stroke-width="1"/>`;
+      if(slab>0&&slab<f.h){const yslabTop=Y(ya+slab);s+=`<rect x="${x.toFixed(1)}" y="${yslabTop.toFixed(1)}" width="${fw.toFixed(1)}" height="${(yFloor-yslabTop).toFixed(1)}" fill="${fillSlab}" stroke="${strokeC}" stroke-width="1"/>`;}
+      const txt=`${f.label}${f.area?` · ${fmt(f.area)} sf`:''}`;
+      s+= fw>=150 ? `<text x="${(x+fw/2).toFixed(1)}" y="${(((yCeil+yFloor)/2)-1).toFixed(1)}" fill="${textC}" font-size="10" font-family="Saira Condensed,sans-serif" text-anchor="middle" dominant-baseline="middle">${txt}</text>`
+                 : `<text x="${(x+fw+6).toFixed(1)}" y="${(((yCeil+yFloor)/2)-1).toFixed(1)}" fill="${textC}" font-size="10" font-family="Saira Condensed,sans-serif" text-anchor="start" dominant-baseline="middle">${txt}</text>`;
+      ya+=f.h;});
+    const rt=Y(ya);
+    s+=`<polygon points="${topX.toFixed(1)},${rt.toFixed(1)} ${(topX+topW).toFixed(1)},${rt.toFixed(1)} ${(topX+topW/2).toFixed(1)},${(rt-22).toFixed(1)}" fill="rgba(246,245,240,0.9)" stroke="${INK}" stroke-width="1.3"/>`;
+  });
   s+=`<line x1="40" y1="${Y(0).toFixed(1)}" x2="${W-40}" y2="${Y(0).toFixed(1)}" stroke="${INK}" stroke-width="1.5"/>`;
-  s+=`<text x="44" y="${(Y(0)-5).toFixed(1)}" fill="${GRY}" font-size="10" font-family="IBM Plex Mono,monospace">CURB / BASE PLANE</text>`;
-  // proposed building height — right of the building, clear of the floor labels and MAX callouts
+  s+=`<text x="44" y="${(Y(0)-5).toFixed(1)}" fill="${GRY}" font-size="10" font-family="IBM Plex Mono,monospace">BASE PLANE</text>`;
+  // overall height — right of the building, clear of the floor labels and MAX callouts
   s+=`<line x1="${bx1+14}" y1="${Y(0).toFixed(1)}" x2="${bx1+14}" y2="${Y(proposedTop).toFixed(1)}" stroke="${BLU}" stroke-width="1"/>`;
   s+=`<line x1="${bx1+10}" y1="${Y(0).toFixed(1)}" x2="${bx1+18}" y2="${Y(0).toFixed(1)}" stroke="${BLU}" stroke-width="1"/><line x1="${bx1+10}" y1="${Y(proposedTop).toFixed(1)}" x2="${bx1+18}" y2="${Y(proposedTop).toFixed(1)}" stroke="${BLU}" stroke-width="1"/>`;
   const my=((Y(0)+Y(proposedTop))/2).toFixed(1);
@@ -948,19 +1129,77 @@ function sectionSVG(above,below,maxH,baseH,slab,caption){
 }
 function ordFloor(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
 
-/* Axonometric (isometric) massing — exterior of the proposed building on the lot. */
-function axonSVG(w,dpth,front,sideL,sideR,rear,floors,f2f,caption){
-  if(!(w>0&&dpth>0)||!floors.length||!(f2f>0)) return "";
+/* ALTERATION plan — lot, dashed yard envelope, existing building (gray), hatched extension zones, extension (blue). */
+function altPlanSVG(area,w,h,front,sideL,sideR,rear,EX,ext,corner){
+  if(!(w>0&&h>0)) return "";
+  const W=560, pad=46;
+  const sx=Math.min((W-2*pad)/w,330/h), sy=sx;
+  const sw=w*sx, sh=h*sy, ox=(W-sw)/2, oy=30;
+  const INK="#16202b",GRY="#46535f";
+  const rx=(x0,y0,x1,y1,fill,stroke,extra="")=>{ // lot ft coords → svg (y measured from FRONT at bottom)
+    const X0=ox+x0*sx, X1=ox+x1*sx, Y1=oy+sh-y0*sy, Y0=oy+sh-y1*sy;
+    return `<rect x="${X0.toFixed(1)}" y="${Y0.toFixed(1)}" width="${(X1-X0).toFixed(1)}" height="${(Y1-Y0).toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="1.3" ${extra}/>`;};
+  let s=`<defs><pattern id="hz" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1f4e79" stroke-width="1.4" opacity="0.55"/></pattern></defs>`;
+  s+=`<rect x="${ox}" y="${oy}" width="${sw.toFixed(1)}" height="${sh.toFixed(1)}" fill="rgba(246,245,240,0.6)" stroke="#16202b" stroke-width="1.5"/>`;
+  // required-yard envelope (dashed)
+  if(w-sideL-sideR>0&&h-front-rear>0) s+=rx(sideL,front,w-sideR,h-rear,"none",INK,`stroke-dasharray="5 3"`);
+  // edge labels — same orientation as the input fields
+  s+=`<text x="${(ox+sw/2).toFixed(1)}" y="${(oy+sh+12).toFixed(1)}" fill="${GRY}" font-size="9" font-family="IBM Plex Mono,monospace" text-anchor="middle" letter-spacing="1">FRONT / STREET</text>`;
+  s+=`<text x="${(ox-10).toFixed(1)}" y="${(oy+sh/2).toFixed(1)}" fill="${GRY}" font-size="9" font-family="IBM Plex Mono,monospace" text-anchor="middle" letter-spacing="1" transform="rotate(-90 ${(ox-10).toFixed(1)} ${(oy+sh/2).toFixed(1)})">${corner?"STREET 2":"LEFT SIDE"}</text>`;
+  s+=`<text x="${(ox+sw+10).toFixed(1)}" y="${(oy+sh/2).toFixed(1)}" fill="${GRY}" font-size="9" font-family="IBM Plex Mono,monospace" text-anchor="middle" letter-spacing="1" transform="rotate(90 ${(ox+sw+10).toFixed(1)} ${(oy+sh/2).toFixed(1)})">RIGHT SIDE</text>`;
+  s+=`<text x="${(ox+sw/2).toFixed(1)}" y="${(oy-8).toFixed(1)}" fill="${GRY}" font-size="9" font-family="IBM Plex Mono,monospace" text-anchor="middle" letter-spacing="1">${corner?"SIDE (NO REAR — §23-344)":"REAR"}</text>`;
+  // existing building
+  const bx0=EX.dL, bx1=w-EX.dRt, by0=EX.dF, by1=h-EX.dR;
+  if(bx1>bx0&&by1>by0){
+    s+=rx(bx0,by0,bx1,by1,"rgba(70,83,95,0.45)",INK);
+    const cx=ox+(bx0+bx1)/2*sx, cy=oy+sh-(by0+by1)/2*sy;
+    s+=`<text x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" fill="#fff" font-size="11" font-weight="600" font-family="Saira Condensed,sans-serif" text-anchor="middle" dominant-baseline="middle" transform="${(bx1-bx0)*sx<60?`rotate(-90 ${cx.toFixed(1)} ${cy.toFixed(1)})`:""}">EXISTING</text>`;
+  }
+  // hatched extension zones (between existing walls and required yard lines)
+  if(EX.zones.rear>0.05)  s+=rx(bx0,by1,bx1,Math.min(by1+EX.zones.rear,h-rear),"url(#hz)",INK,`stroke-dasharray="3 2"`);
+  if(EX.zones.front>0.05) s+=rx(bx0,Math.max(front,by0-EX.zones.front),bx1,by0,"url(#hz)",INK,`stroke-dasharray="3 2"`);
+  if(EX.zones.left>0.05)  s+=rx(Math.max(sideL,bx0-EX.zones.left),by0,bx0,by1,"url(#hz)",INK,`stroke-dasharray="3 2"`);
+  if(EX.zones.right>0.05) s+=rx(bx1,by0,Math.min(bx1+EX.zones.right,w-sideR),by1,"url(#hz)",INK,`stroke-dasharray="3 2"`);
+  // proposed extension (blue) — ATTACHED: shares the existing rear wall, flush within the existing side walls
+  if(ext&&ext.area>0){
+    if(EX.placeRear){
+      const exWd=Math.max(1,bx1-bx0);
+      const ew=Math.min(ext.w||exWd,exWd);
+      const ex0=bx0+(exWd-ew)/2, ey0=by1, ey1=Math.min(by1+(ext.d||0),h-rear);
+      if(ey1>ey0){
+        s+=rx(ex0,ey0,ex0+ew,ey1,"rgba(31,78,121,0.85)",INK);
+        const cx=ox+(ex0+ew/2)*sx, cy=oy+sh-(ey0+ey1)/2*sy;
+        s+=`<text x="${cx.toFixed(1)}" y="${(cy+3).toFixed(1)}" fill="#fff" font-size="10" font-weight="600" font-family="Saira Condensed,sans-serif" text-anchor="middle">EXT</text>`;
+      }
+    } else {
+      s+=`<text x="${(ox+sw+24).toFixed(1)}" y="${(oy+sh/2+30).toFixed(1)}" fill="#1f4e79" font-size="10" font-family="IBM Plex Mono,monospace">extension on roof</text>`;
+    }
+  }
+  // legend
+  const ly=oy+sh+28, lx=48;
+  s+=`<rect x="${lx}" y="${ly}" width="14" height="10" fill="rgba(70,83,95,0.45)" stroke="${INK}" stroke-width="1"/><text x="${lx+19}" y="${ly+9}" fill="${GRY}" font-size="9.5" font-family="IBM Plex Mono,monospace">existing</text>`;
+  s+=`<rect x="${lx+92}" y="${ly}" width="14" height="10" fill="url(#hz)" stroke="${INK}" stroke-width="1"/><text x="${lx+111}" y="${ly+9}" fill="${GRY}" font-size="9.5" font-family="IBM Plex Mono,monospace">extension zone</text>`;
+  s+=`<rect x="${lx+228}" y="${ly}" width="14" height="10" fill="rgba(31,78,121,0.85)" stroke="${INK}" stroke-width="1"/><text x="${lx+247}" y="${ly+9}" fill="${GRY}" font-size="9.5" font-family="IBM Plex Mono,monospace">proposed ext.</text>`;
+  s+=`<rect x="${lx+352}" y="${ly}" width="14" height="10" fill="none" stroke="${INK}" stroke-width="1.3" stroke-dasharray="5 3"/><text x="${lx+371}" y="${ly+9}" fill="${GRY}" font-size="9.5" font-family="IBM Plex Mono,monospace">yard envelope</text>`;
+  s+=`<text x="${(ox+sw/2).toFixed(1)}" y="${(ly+26).toFixed(1)}" fill="${GRY}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">existing ${fmtD(EX.exW)}′ × ${fmtD(EX.exD)}′ on a ${fmtD(w)}′ × ${fmtD(h)}′ lot, ${fmt(area)} sf</text>`;
+  return `<div class="diagram"><div class="dcap">Alteration plan — existing building &amp; available extension zones (schematic)</div>
+  <svg viewBox="0 0 ${W} ${(sh+oy+64).toFixed(0)}" role="img" aria-label="Alteration plan with existing building and extension zones">${s}</svg></div>`;
+}
+
+/* Axonometric (isometric) massing — one or more building masses on the lot.
+   mass = {y0: ft from front lot line, z0: ft above grade, gray: bool, floors:[{footW,footD}]} */
+function axonSVG(w,dpth,front,sideL,sideR,rear,masses,f2f,caption){
+  masses=masses.filter(m=>m.floors.length);
+  if(!(w>0&&dpth>0)||!masses.length||!(f2f>0)) return "";
   const AX=Math.cos(Math.PI/6), AY=Math.sin(Math.PI/6);   // true isometric 30°
-  const P=(x,y,z)=>[(x-y)*AX, (x+y)*AY - z];              // x = across width, y = depth (front→rear), z = up
+  const P=(x,y,z)=>[(x+y)*AX, (x-y)*AY - z];              // x = across width, y = depth (front→rear), z = up
   const envW=Math.max(0,w-sideL-sideR);
-  const H=floors.length*f2f;
-  // gather raw points for bounds: lot corners + tallest/widest box corners
-  const raw=[P(0,0,0),P(w,0,0),P(w,dpth,0),P(0,dpth,0),P(0,0,H),P(w,dpth,H)];
+  const Hmax=Math.max(...masses.map(m=>(m.z0||0)+m.floors.length*f2f));
+  const raw=[P(0,0,0),P(w,0,0),P(w,dpth,0),P(0,dpth,0),P(0,0,Hmax),P(w,dpth,Hmax),P(0,dpth,Hmax)];
   const xs=raw.map(p=>p[0]), ys=raw.map(p=>p[1]);
   const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
-  const k=Math.min(500/(maxX-minX||1), 320/(maxY-minY||1)), pad=30;
-  const T=(x,y,z)=>{const p=P(x,y,z);return [((p[0]-minX)*k+pad).toFixed(1),((p[1]-minY)*k+pad).toFixed(1)];};
+  const k=Math.min(420/(maxX-minX||1), 320/(maxY-minY||1)), pad=30, padX=(560-(maxX-minX)*k)/2;
+  const T=(x,y,z)=>{const p=P(x,y,z);return [((p[0]-minX)*k+padX).toFixed(1),((p[1]-minY)*k+pad).toFixed(1)];};
   const poly=(pts,fill,stroke,extra="")=>`<polygon points="${pts.map(p=>p.join(",")).join(" ")}" fill="${fill}" stroke="${stroke}" stroke-width="1.2" ${extra}/>`;
   const INK="#16202b",BLU="#1f4e79",GRY="#46535f";
   let s="";
@@ -969,46 +1208,170 @@ function axonSVG(w,dpth,front,sideL,sideR,rear,floors,f2f,caption){
   // buildable envelope footprint (dashed) on the ground
   const ex0=sideL, ex1=w-sideR, ey0=front, ey1=dpth-rear;
   if(ex1>ex0&&ey1>ey0) s+=poly([T(ex0,ey0,0),T(ex1,ey0,0),T(ex1,ey1,0),T(ex0,ey1,0)],"none",INK,`stroke-dasharray="5 3"`);
-  // building: one box per floor, centred in the buildable width, front-anchored, bottom-up
-  let z=0;
-  floors.forEach(f=>{
-    const fw=Math.min(f.footW||envW,envW), fd=Math.max(0.1,f.footD||0);
-    const x0=sideL+(envW-fw)/2, x1=x0+fw, y0=front, y1=Math.min(front+fd,dpth), z1=z+f2f;
-    s+=poly([T(x1,y0,z),T(x1,y1,z),T(x1,y1,z1),T(x1,y0,z1)],"rgba(31,78,121,0.55)",INK);   // right face
-    s+=poly([T(x0,y0,z),T(x1,y0,z),T(x1,y0,z1),T(x0,y0,z1)],"rgba(31,78,121,0.80)",INK);   // front face
-    s+=poly([T(x0,y0,z1),T(x1,y0,z1),T(x1,y1,z1),T(x0,y1,z1)],"rgba(234,240,246,0.95)",INK); // top face
-    z=z1;
-  });
-  // orientation + height
+  // masses rear-first (painter), lower z first
+  const faces=(m)=>{
+    const grayF=["rgba(70,83,95,0.35)","rgba(70,83,95,0.55)","rgba(234,240,246,0.95)"];
+    const bluF =["rgba(31,78,121,0.55)","rgba(31,78,121,0.80)","rgba(234,240,246,0.95)"];
+    const [cr,cf,ct]=m.gray?grayF:bluF;
+    let z=m.z0||0, out="";
+    m.floors.forEach(f=>{
+      const fw=Math.min(f.footW||envW,envW), fd=Math.max(0.1,f.footD||0);
+      const cx=(m.cx!==undefined&&m.cx!==null)?m.cx:(sideL+envW/2);
+      const x0=Math.max(0,Math.min(w-fw,cx-fw/2)), x1=x0+fw, y0=m.y0, y1=Math.min(m.y0+fd,dpth), z1=z+f2f;
+      out+=poly([T(x1,y0,z),T(x1,y1,z),T(x1,y1,z1),T(x1,y0,z1)],cr,INK);
+      out+=poly([T(x0,y0,z),T(x1,y0,z),T(x1,y0,z1),T(x0,y0,z1)],cf,INK);
+      out+=poly([T(x0,y0,z1),T(x1,y0,z1),T(x1,y1,z1),T(x0,y1,z1)],ct,INK);
+      z=z1;
+    });
+    return out;
+  };
+  masses.slice().sort((a,b)=>(b.y0-a.y0)||((a.z0||0)-(b.z0||0))).forEach(m=>{s+=faces(m);});
+  // orientation + overall height off the front-most mass
   const fm=T(w/2,0,0);
-  s+=`<text x="${fm[0]}" y="${(+fm[1]+16).toFixed(1)}" fill="${GRY}" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">FRONT / STREET</text>`;
-  const g=floors[0], gw=Math.min(g.footW||envW,envW);
-  const hx=T(sideL+(envW-gw)/2+gw,front,0), hx2=T(sideL+(envW-gw)/2+gw,front,H);
-  s+=`<line x1="${+hx[0]+10}" y1="${hx[1]}" x2="${+hx2[0]+10}" y2="${hx2[1]}" stroke="${BLU}" stroke-width="1"/>`;
-  s+=`<text x="${+hx[0]+14}" y="${((+hx[1]+ +hx2[1])/2).toFixed(1)}" fill="${BLU}" font-size="10.5" font-family="IBM Plex Mono,monospace">${fmtD(H)}′</text>`;
+  s+=`<text x="${(+fm[0]-6).toFixed(1)}" y="${(+fm[1]+16).toFixed(1)}" fill="${GRY}" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="end">FRONT / STREET</text>`;
+  const fr=masses.reduce((a,b)=>a.y0<=b.y0?a:b);
+  const g=fr.floors[0], gw=Math.min(g.footW||envW,envW);
+  const mx0=fr.cx!=null?Math.max(0,Math.min(w-gw,fr.cx-gw/2)):sideL+(envW-gw)/2;
+  const hx=T(mx0,fr.y0,0), hx2=T(mx0,fr.y0,Hmax);
+  s+=`<line x1="${+hx[0]-8}" y1="${hx[1]}" x2="${+hx2[0]-8}" y2="${hx2[1]}" stroke="${BLU}" stroke-width="1"/>`;
+  s+=`<text x="${+hx[0]-13}" y="${((+hx[1]+ +hx2[1])/2+3).toFixed(1)}" fill="${BLU}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="end">${fmtD(Hmax)}′</text>`;
   const vh=(maxY-minY)*k+pad*2+30;
-  return `<div class="diagram"><div class="dcap">Axonometric — proposed massing on the lot (schematic)</div>
-  <svg viewBox="0 0 560 ${vh.toFixed(0)}" role="img" aria-label="Isometric massing of the proposed building on the lot">${s}
+  return `<div class="diagram"><div class="dcap">Axonometric — massing on the lot (schematic)</div>
+  <svg viewBox="0 0 560 ${vh.toFixed(0)}" role="img" aria-label="Isometric massing on the lot">${s}
     <text x="280" y="${(vh-8).toFixed(1)}" fill="${GRY}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">${caption}</text>
   </svg></div>`;
 }
 
-const KEY="banji_zoning_projects";
-function snap(){const o={district:$("district").value,lotArea:$("lotArea").value,lotWidth:$("lotWidth").value,lotDepth:$("lotDepth").value,
-  config:S.config,lotType:S.lotType,street:S.street,parkZone:S.parkZone,qual:$("qual").checked,overlay:$("overlay").checked,
-  floors:S.floors.map(f=>({...f}))};
-  ["p_far","p_cfar","p_du","p_covInt","p_covCor","p_front","p_side","p_rear","p_baseH","p_maxH","f2f","slab","cellArea","cellSectH","cellH","cellAbove"].forEach(x=>o[x]=$(x).value);return o;}
-function saveProject(){const name=prompt("Save analysis as (e.g. Block 9301 Lot 95):");if(!name)return;
-  try{const a=JSON.parse(localStorage.getItem(KEY)||"{}");a[name]=snap();localStorage.setItem(KEY,JSON.stringify(a));$("savedMsg").textContent=`Saved "${name}".`;}
-  catch(e){$("savedMsg").textContent="Saving needs the deployed version (storage is blocked in preview).";}}
-function loadProject(){try{const a=JSON.parse(localStorage.getItem(KEY)||"{}"),names=Object.keys(a);
-  if(!names.length){$("savedMsg").textContent="No saved projects yet.";return;}
-  const name=prompt("Load which?\n\n"+names.join("\n"));if(!name||!a[name])return;const s=a[name];
-  $("district").value=s.district;setSeg("config","config",s.config);setSeg("lotType","lotType",s.lotType);setSeg("streetType","street",s.street);setSeg("parkZone","parkZone",s.parkZone);
-  $("qual").checked=s.qual;$("overlay").checked=s.overlay;loadParams();
-  ["lotArea","lotWidth","lotDepth","p_far","p_cfar","p_du","p_covInt","p_covCor","p_front","p_side","p_rear","p_baseH","p_maxH","f2f","slab","cellArea","cellSectH","cellH","cellAbove"].forEach(k=>{if(s[k]!==undefined)$(k).value=s[k];});
-  if(Array.isArray(s.floors)&&s.floors.length){S.floors=s.floors.map(f=>({label:f.label||"",w:f.w||"",d:f.d||"",area:f.area||"",units:f.units||""}));buildFloorRows();}
-  compute();$("savedMsg").textContent=`Loaded "${name}".`;}catch(e){$("savedMsg").textContent="Loading needs the deployed version.";}}
+const FIELDS=[...document.querySelectorAll("#top input[id],#top textarea[id]")].filter(e=>e.type!=="file");
+function snap(){const o={v:2,district:$("district").value,f:{},c:{},floors:S.floors.map(f=>({...f})),exFloors:S.exFloors.map(f=>({...f})),edgeRoles:[...S.edgeRoles]};
+  ["appMode","config","lotType","street","parkZone","boundaryMode"].forEach(k=>o[k]=S[k]);
+  FIELDS.forEach(e=>{if(e.type==="checkbox")o.c[e.id]=e.checked;else o.f[e.id]=e.value;});return o;}
+function showMode(){$("altBlock").style.display=S.appMode==="alt"?"":"none";$("sbTitle").textContent=S.appMode==="alt"?"Proposed extension floors":"Floors & massing";
+  ["coords","bearing","trace"].forEach(k=>$("mode_"+k).style.display=S.boundaryMode===k?"":"none");}
+function applySnap(o){
+  if(!o||!o.f)return;
+  $("district").value=o.district||"";
+  [["appMode","appMode"],["config","config"],["lotType","lotType"],["streetType","street"],["parkZone","parkZone"],["boundaryMode","boundaryMode"]].forEach(([id,k])=>{if(o[k])setSeg(id,k,o[k]);});
+  showMode();
+  FIELDS.forEach(e=>{if(e.type==="checkbox"){if(e.id in o.c)e.checked=!!o.c[e.id];}else if(e.id in o.f)e.value=o.f[e.id];});
+  if(o.district)loadParams();
+  FIELDS.forEach(e=>{if(e.type!=="checkbox"&&e.id in o.f)e.value=o.f[e.id];});
+  const row=f=>({label:String(f.label||""),w:f.w||"",d:f.d||"",area:f.area||"",units:f.units||""});
+  S.floors=(o.floors||[]).map(row);S.exFloors=(o.exFloors||[]).map(row);buildFloorRows();buildExFloorRows();
+  S.edgeRoles=(o.edgeRoles||[]).slice();S._edgeN=0;
+  if(o.district)compute();else blank();
+}
+function blank(){$("results").innerHTML='<div class="empty">Enter a lot area and district to generate the maximum buildable envelope.</div>';}
+
+/* ---- in-page dialogs (the hosted page ignores browser prompts) ---- */
+function sheet(title,build){return new Promise(res=>{
+  const ov=document.createElement("div");ov.className="ov";ov.innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3></h3><div class="dbody"></div></div>';
+  ov.querySelector("h3").textContent=title;ov.querySelector(".dlg").setAttribute("aria-label",title);
+  const close=v=>{ov.remove();document.removeEventListener("keydown",key);res(v);};
+  const key=e=>{if(e.key==="Escape")close(null);};document.addEventListener("keydown",key);
+  ov.addEventListener("click",e=>{if(e.target===ov)close(null);});
+  document.body.appendChild(ov);build(ov.querySelector(".dbody"),close);});}
+function btnEl(t,cls,fn){const b=document.createElement("button");b.type="button";b.className="btn "+cls;b.textContent=t;b.onclick=fn;return b;}
+function askText(title,{value="",ok="Save",type="text",hint=""}={}){return sheet(title,(h,close)=>{
+  const f=document.createElement("form"),i=document.createElement("input");i.id="askInput";i.type=type;if(type==="number"){i.step="any";i.min="0";i.inputMode="decimal";}i.value=value;i.setAttribute("aria-label",title);
+  if(hint){const p=document.createElement("p");p.textContent=hint;f.append(p);}
+  const r=document.createElement("div");r.className="drow";const go=btnEl(ok,"",()=>{});go.type="submit";go.onclick=null;r.append(go,btnEl("Cancel","ghost",()=>close(null)));
+  f.append(i,r);f.addEventListener("submit",e=>{e.preventDefault();close(i.value.trim()||null);});h.append(f);i.focus();i.select();});}
+function askYes(title,text,ok){return sheet(title,(h,close)=>{const p=document.createElement("p");p.textContent=text;const r=document.createElement("div");r.className="drow";
+  r.append(btnEl(ok,"danger",()=>close(true)),btnEl("Cancel","ghost",()=>close(false)));h.append(p,r);});}
+let toastT;function toast(t,ms=3200){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,ms);}
+
+/* ---- saved projects: private to the signed-in viewer, same list on every device ---- */
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}};
+let current="";
+const timed=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),ms))]);
+const cloud=(async()=>{try{if(!window.claude?.use)return null;
+  const [db,user]=await timed(Promise.all([claude.use("db"),claude.use("user")]),10000);if(!db||!user)return null;
+  const id=await user.id();return id?db.collection("data/users/"+id):null;}catch(e){return null;}})();
+async function listProjects(){const col=await cloud;
+  if(col){const q=await timed(col.get(),10000);return q.docs.map(d=>({id:d.id,ref:col.doc(d.id),...d.data()})).filter(d=>d.name&&d.json).sort((a,b)=>(b.at||0)-(a.at||0));}
+  return Object.entries(ls.get("zec_projects")||{}).map(([name,v])=>({name,...v})).sort((a,b)=>b.at-a.at);}
+async function saveProject(){
+  const guess=current||[$("pjName").value.trim(),$("pjBlock").value.trim()&&"Block "+$("pjBlock").value.trim(),$("pjLot").value.trim()&&"Lot "+$("pjLot").value.trim()].filter(Boolean).join(" ");
+  const name=await askText("Save project",{value:guess,hint:"Use the address or block and lot. The same name updates the saved copy."});if(!name)return;
+  const rec={name,json:JSON.stringify(snap()),at:Date.now()};
+  try{const col=await cloud;
+    if(col){const old=(await listProjects()).find(p=>p.name===name);if(old)await old.ref.set(rec);else await col.add(rec);toast(`Saved “${name}”`);}
+    else{const a=ls.get("zec_projects")||{};a[name]={json:rec.json,at:rec.at};if(!ls.set("zec_projects",a))throw 0;toast(`Saved “${name}” on this device only`);}
+    current=name;
+  }catch(e){toast("Could not save. Check your connection and try again.",5000);}
+}
+async function loadProject(){
+  await sheet("Saved projects",async(h,close)=>{
+    h.textContent="Loading…";let list;try{list=await listProjects();}catch(e){h.textContent="Could not reach your saved projects. Check your connection and try again.";return;}
+    const draw=()=>{h.textContent="";
+      if(!list.length){const p=document.createElement("p");p.textContent="Nothing saved yet. Enter a lot, then tap Save project.";h.append(p);}
+      list.forEach(p=>{const r=document.createElement("div");r.className="prow";const o=document.createElement("button");o.type="button";o.className="popen";
+        const n=document.createElement("b");n.textContent=p.name;const d=document.createElement("span");let z="";try{z=JSON.parse(p.json).district;}catch(e){}
+        d.textContent=[z,p.at?new Date(p.at).toLocaleDateString():""].filter(Boolean).join(" · ");o.append(n,d);
+        o.onclick=()=>{try{applySnap(JSON.parse(p.json));current=p.name;close(1);toast(`Opened “${p.name}”`);}catch(e){toast("That saved project could not be read.");}};
+        const x=document.createElement("button");x.type="button";x.className="fx";x.textContent="Delete";
+        x.onclick=async()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent="Sure?";return;}
+          try{if(p.ref)await p.ref.delete();else{const a=ls.get("zec_projects")||{};delete a[p.name];ls.set("zec_projects",a);}list=list.filter(q=>q!==p);draw();}catch(e){toast("Could not delete. Try again.");}};
+        r.append(o,x);h.append(r);});
+      const f=document.createElement("div");f.className="drow";if($("saveBtn"))f.append(btnEl("Save current","",()=>{close(1);saveProject();}));f.append(btnEl("Close","ghost",()=>close(1)));h.append(f);};
+    draw();});
+}
+
+/* ---- PDF sheet ---- */
+let jsLoad;function loadJsPDF(){return jsLoad||(jsLoad=new Promise((ok,no)=>{const e=document.createElement("script");e.src="vendor/jspdf/jspdf.umd.min.js";e.onload=ok;e.onerror=()=>{jsLoad=null;no(new Error("lib"));};document.head.append(e);}));}
+const plain=t=>t.replace(/\s+/g," ").replace(/[′’‘ʼ]/g,"'").replace(/[″“”]/g,'"').replace(/→/g,">").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/−/g,"-").replace(/≈/g,"~").replace(/¾/g,"3/4").replace(/[^\x20-\x7e\xa0-\xff–—…]/g,"").trim();
+async function svgPng(svg){const vb=(svg.dataset.vb||svg.getAttribute("viewBox")).split(/\s+/).map(Number),c=svg.cloneNode(true);
+  c.setAttribute("xmlns","http://www.w3.org/2000/svg");c.setAttribute("viewBox",vb.join(" "));c.setAttribute("width",vb[2]);c.setAttribute("height",vb[3]);c.removeAttribute("style");
+  const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(c));});
+  const k=2.5,cv=document.createElement("canvas");cv.width=vb[2]*k;cv.height=vb[3]*k;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);
+  return {url:cv.toDataURL("image/jpeg",.92),r:vb[3]/vb[2]};}
+async function buildPDF(){await loadJsPDF();const d=new window.jspdf.jsPDF({unit:"pt",format:"letter"}),L=40,R=572,B=752;let y=44;
+  const need=h=>{if(y+h>B){d.addPage();y=44;}};const T=(t,x,yy,o)=>d.text(plain(t),x,yy,o);
+  d.setFont("helvetica","bold");d.setFontSize(12);T("BANJI AWOSIKA ARCHITECT P.C.",L,y);
+  d.setFontSize(12);T($("pjName").value||"Zoning envelope analysis",R,y,{align:"right"});y+=13;
+  d.setFont("helvetica","normal");d.setFontSize(8.5);T("140-23 Queens Blvd, Jamaica, NY 11435 · Tel 1(718) 657 5004",L,y);
+  T([$("district").value,$("pjBlock").value&&"Block "+$("pjBlock").value,$("pjLot").value&&"Lot "+$("pjLot").value,new Date().toLocaleDateString("en-US"),$("pjBy").value,$("pjSheet").value].filter(Boolean).join(" · "),R,y,{align:"right"});y+=8;
+  d.setLineWidth(1.2);d.line(L,y,R,y);y+=20;
+  const src=$("results").cloneNode(true);src.querySelectorAll(".resline .chip,.parknote a").forEach(x=>x.remove());src.querySelectorAll(".u").forEach(x=>x.prepend(" "));
+  for(const e of src.querySelectorAll(".warnbox,.summary,.results .scap,.results .resline,.parknote,.diagram,.disclaimer")){
+    if(e.matches(".summary")){const it=[["Max zoning floor area",e.querySelector(".hero").textContent],...[...e.querySelectorAll(".sitem")].map(i=>[i.querySelector(".k").textContent,i.querySelector(".v").textContent])];
+      const cw=(R-L)/it.length;d.setLineWidth(.8);d.rect(L,y-6,R-L,38);it.forEach((p,i)=>{d.setFont("helvetica","normal");d.setFontSize(7.5);T(p[0],L+8+i*cw,y+6);d.setFont("helvetica","bold");d.setFontSize(12);T(p[1],L+8+i*cw,y+22);});y+=50;}
+    else if(e.matches(".scap")){need(34);y+=8;d.setFont("helvetica","bold");d.setFontSize(10);T(e.textContent,L,y);y+=12;}
+    else if(e.matches(".resline")){const q=c=>plain(e.querySelector(c)?.textContent||"");d.setFontSize(9);
+      const n=d.splitTextToSize(q(".rl-name"),285),v=d.splitTextToSize(q(".rl-v"),230);d.setFontSize(7.5);const me=d.splitTextToSize(q(".rl-meta"),285),su=d.splitTextToSize(q(".rl-sub"),230);
+      const h=Math.max(n.length*11+me.length*9,v.length*11+su.length*9)+7;need(h);
+      d.setFont("helvetica","bold");d.setFontSize(9);d.text(n,L,y+3);d.text(v,R,y+3,{align:"right"});d.setFont("helvetica","normal");d.setFontSize(7.5);d.setTextColor(80);
+      if(q(".rl-meta"))d.text(me,L,y+3+n.length*11);if(q(".rl-sub"))d.text(su,R,y+3+v.length*11,{align:"right"});d.setTextColor(0);
+      d.setLineWidth(.3);d.setDrawColor(190);d.line(L,y+h-5,R,y+h-5);d.setDrawColor(0);y+=h+3;}
+    else if(e.matches(".diagram")){const g=await svgPng(e.querySelector("svg"));let w=R-L,h=w*g.r;if(h>322){h=322;w=h/g.r;}need(h+26);d.setFont("helvetica","bold");d.setFontSize(9);T(e.querySelector(".dcap").textContent,L,y+8);d.addImage(g.url,"JPEG",L+(R-L-w)/2,y+14,w,h);y+=h+28;}
+    else{d.setFont("helvetica","normal");d.setFontSize(8);const t=d.splitTextToSize(plain([...e.childNodes].map(n=>n.textContent).join(" ")),R-L);need(t.length*10+10);d.text(t,L,y+6);y+=t.length*10+10;}}
+  return d.output("blob");}
+/* Installed app: a phone uses its share sheet (Save to Files, Mail…), a computer downloads.
+   Sharing must start from a tap, and building the PDF can outlast the first one, so ask for a second. */
+async function deliverPDF(blob,name){
+  const file=new File([blob],name,{type:"application/pdf"});
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[file]})){
+    await sheet("PDF ready",(h,close)=>{const p=document.createElement("p");p.textContent=name;const r=document.createElement("div");r.className="drow";
+      r.append(btnEl("Save or share","",async()=>{try{await navigator.share({files:[file]});close(1);}catch(e){if(e?.name!=="AbortError")toast("Could not share the PDF. Try again.",5000);}}),btnEl("Close","ghost",()=>close(null)));h.append(p,r);});
+    return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast("PDF saved to your downloads");
+}
+async function savePDF(){const b=$("pdfBtn");b.disabled=true;b.textContent="Building PDF…";
+  try{const dl=window.claude?.use?await timed(claude.use("downloads"),10000):null;
+    const base=(current||$("pjName").value||$("district").value+" zoning analysis").replace(/[^\w .-]+/g," ").trim();
+    if(!dl){await deliverPDF(await buildPDF(),base+".pdf");return;}
+    await dl.save({filename:base+".pdf",data:await buildPDF()});toast("PDF ready");
+  }catch(e){if(e?.code!=="declined")toast(e?.code==="host_unavailable"?"This app cannot save files. Open the page in your phone's browser to save the PDF.":"Could not make the PDF. Try again.",6000);}
+  finally{const q=$("pdfBtn");if(q){q.disabled=false;q.textContent="Save as PDF";}}}
+
+/* ---- after each calculation: crop diagrams to their content on a phone, keep the working draft ---- */
+let draftT;function keepDraft(){clearTimeout(draftT);draftT=setTimeout(()=>ls.set("zec_draft",{s:snap(),n:current}),400);}
+function fitDiagrams(){const small=innerWidth<=700;document.querySelectorAll("#results .diagram svg").forEach(v=>{v.dataset.vb=v.dataset.vb||v.getAttribute("viewBox");
+  if(!small){v.setAttribute("viewBox",v.dataset.vb);return;}
+  try{const o=v.dataset.vb.split(/\s+/).map(Number),b=v.getBBox(),x=Math.max(0,b.x-6),r=Math.min(o[2],b.x+b.width+6);if(r>x+40)v.setAttribute("viewBox",[x,0,r-x,o[3]].join(" "));}catch(e){}});}
+function afterRender(){fitDiagrams();keepDraft();}
+addEventListener("resize",fitDiagrams);
 function setSeg(id,key,val){S[key]=val;$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===val?"true":"false"));}
 
 /* Edge-role selectors for the buildable inset on irregular lots. */
@@ -1034,37 +1397,42 @@ function buildEdgeRoles(){
   S._edgeN=n;
 }
 
-/* Manual floors table — label, width × depth and/or area, units. W×D auto-fills the area. */
-function buildFloorRows(){
-  const host=$("floorRows"); if(!host) return;
-  let h=`<div class="frow"><span class="fhdr">Level</span><span class="fhdr">W (ft)</span><span class="fhdr">D (ft)</span><span class="fhdr">Area (sf)</span><span class="fhdr">Units</span><span></span></div>`;
-  S.floors.forEach((f,i)=>{
+/* Floors table builder — used for proposed floors and (alt mode) existing floors. W×D auto-fills the area. */
+function buildRows(hostId,list){
+  const host=$(hostId); if(!host) return;
+  let h=`<div class="frow fhead"><span class="fhdr">Level</span><span class="fhdr">W (ft)</span><span class="fhdr">D (ft)</span><span class="fhdr">Area (sf)</span><span class="fhdr">Units</span><span></span></div>`;
+  list.forEach((f,i)=>{
+    const c=(k,cap,ph,tip,step)=>`<label class="fc fc-${k}"><span class="fl">${cap}</span><input type="number" data-i="${i}" data-k="${k}" value="${f[k]??""}" placeholder="${ph}" min="0" step="${step}" inputmode="decimal" title="${tip}"></label>`;
     h+=`<div class="frow">
-      <input type="text" data-i="${i}" data-k="label" value="${(f.label||"").replace(/"/g,'&quot;')}" placeholder="Floor ${i+1}">
-      <input type="number" data-i="${i}" data-k="w" value="${f.w}" placeholder="W" min="0" step="0.01" inputmode="decimal" title="Floor width (ft) — across the lot">
-      <input type="number" data-i="${i}" data-k="d" value="${f.d}" placeholder="D" min="0" step="0.01" inputmode="decimal" title="Floor depth/length (ft) — front to rear">
-      <input type="number" data-i="${i}" data-k="area" value="${f.area}" placeholder="sf" min="0" step="1" inputmode="decimal" title="Zoning area (sf). Auto = W × D when both are entered.">
-      <input type="number" data-i="${i}" data-k="units" value="${f.units}" placeholder="0" min="0" step="1">
-      <button type="button" class="fx" data-rm="${i}" title="Remove floor">×</button></div>`;
+      <label class="fc fc-label"><span class="fl">Level</span><input type="text" data-i="${i}" data-k="label" value="${escH(f.label||"")}" placeholder="Floor ${i+1}"></label>
+      ${c("w","W (ft)","W","Floor width (ft), across the lot","0.01")}${c("d","D (ft)","D","Floor depth (ft), front to rear","0.01")}${c("area","Area (sf)","sf","Zoning area (sf). Auto = W × D when both are entered.","any")}${c("units","Units","0","Dwelling units on this floor","1")}
+      <button type="button" class="fx" data-rm="${i}" aria-label="Remove floor">×</button></div>`;
   });
   host.innerHTML=h;
   host.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",e=>{
-    const i=+e.target.dataset.i,k=e.target.dataset.k;S.floors[i][k]=e.target.value;
-    if(k==="w"||k==="d"){                          // W×D drives the area
-      const w=+S.floors[i].w||0,d=+S.floors[i].d||0;
-      if(w>0&&d>0){const a=Math.round(w*d*100)/100;S.floors[i].area=a;
+    const i=+e.target.dataset.i,k=e.target.dataset.k;list[i][k]=e.target.value;
+    if(k==="w"||k==="d"){
+      const w=+list[i].w||0,d=+list[i].d||0;
+      if(w>0&&d>0){const a=Math.round(w*d*100)/100;list[i].area=a;
         const aInp=host.querySelector(`input[data-i="${i}"][data-k="area"]`);if(aInp)aInp.value=a;}
     }
     compute();
   }));
-  host.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",e=>{S.floors.splice(+e.target.dataset.rm,1);buildFloorRows();compute();}));
+  host.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",e=>{list.splice(+e.target.dataset.rm,1);buildRows(hostId,list);compute();}));
 }
+function buildFloorRows(){buildRows("floorRows",S.floors);}
+function buildExFloorRows(){buildRows("exFloorRows",S.exFloors);}
 
-function resetAll(){
-  if(!confirm("Clear all inputs and start over? Saved projects are not affected.")) return;
+async function resetAll(){
+  if(!await askYes("Reset all inputs?","This clears the current lot, floors and overrides. Saved projects are not affected.","Reset")) return;
+  current="";
   $("district").value="";
   ["lotArea","lotWidth","lotDepth","p_far","p_cfar","p_du","p_covInt","p_covCor","p_front","p_side","p_rear","p_baseH","p_maxH",
-   "polyCoords","bearingCoords","distBldg","setExist","f2f","eff","cellH","cellAbove","pkUnits","pkAff","pkSr","pkAdu","pjName","pjBlock","pjLot","pjBy","pjSheet"].forEach(id=>{if($(id))$(id).value="";});
+   "polyCoords","bearingCoords","distBldg","setExist","f2f","eff","cellH","cellAbove","pkUnits","pkAff","pkSr","pkAdu","pjName","pjBlock","pjLot","pjBy","pjSheet",
+   "exFront","exRear","exSideL","exSideR","exCellArea","exCellH"].forEach(id=>{if($(id))$(id).value="";});
+  S.appMode="new";$("appMode").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="new"?"true":"false"));
+  $("altBlock").style.display="none";$("sbTitle").textContent="Floors & massing";
+  S.exFloors=[{label:"1st Floor",w:"",d:"",area:"",units:""},{label:"2nd Floor",w:"",d:"",area:"",units:""}];buildExFloorRows();
   ["qual","overlay","narrow1961","shallow1961","roundWhole"].forEach(id=>{if($(id))$(id).checked=false;});
   if($("showStack"))$("showStack").checked=true;
   if($("f2f"))$("f2f").value="10";
@@ -1078,7 +1446,7 @@ function resetAll(){
   if($("cellArea"))$("cellArea").value="";if($("cellSectH"))$("cellSectH").value="";
   S.floors=[{label:"1st Floor",w:"",d:"",area:"",units:""},{label:"2nd Floor",w:"",d:"",area:"",units:""}];buildFloorRows();
   if($("floorTotals"))$("floorTotals").innerHTML="";
-  $("results").innerHTML='<div class="empty">Enter a lot area and district to generate the maximum buildable envelope.</div>';
+  blank();keepDraft();
 }
 
 $("district").addEventListener("change",()=>{loadParams();compute();});
@@ -1090,8 +1458,18 @@ $("resetTop").addEventListener("click",resetAll);
 $("bearingCoords").addEventListener("input",()=>{const p=parseBearings();$("closureMsg").textContent=p?`Closure error: ${p.closure.toFixed(2)} ft · area ${fmt(p.area)} sf`:"Need at least 3 valid legs.";compute();});
 
 // stacking mode switch
-$("addFloor").addEventListener("click",()=>{S.floors.push({label:`Floor ${S.floors.length+1}`,area:"",units:""});buildFloorRows();compute();});
+$("addFloor").addEventListener("click",()=>{S.floors.push({label:`Floor ${S.floors.length+1}`,w:"",d:"",area:"",units:""});buildFloorRows();compute();});
 buildFloorRows();
+$("addExFloor").addEventListener("click",()=>{S.exFloors.push({label:`Floor ${S.exFloors.length+1}`,w:"",d:"",area:"",units:""});buildExFloorRows();compute();});
+buildExFloorRows();
+["exFront","exRear","exSideL","exSideR","exCellArea","exCellH"].forEach(id=>$(id).addEventListener("input",compute));
+$("appMode").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+  $("appMode").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));
+  b.setAttribute("aria-pressed","true");S.appMode=b.dataset.v;
+  $("altBlock").style.display=S.appMode==="alt"?"":"none";
+  $("sbTitle").textContent=S.appMode==="alt"?"Proposed extension floors":"Floors & massing";
+  compute();
+}));
 
 // boundary input mode switch
 $("boundaryMode").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
@@ -1212,9 +1590,9 @@ function openTracer(){
   function hideLoupe(){const lp=$("tr_loupe");if(lp)lp.style.display="none";}
   function placeAt(pt){if(!pt)return;
     if(TR.mode==="scale"){TR.scalePts.push([pt.ix,pt.iy]);
-      if(TR.scalePts.length===2){const d=prompt("Real-world distance between those two points, in feet:");const ft=parseFloat(d);
+      if(TR.scalePts.length===2){render();askText("Distance between the two points",{type:"number",ok:"Set scale",hint:"In feet, from the survey."}).then(d=>{const ft=parseFloat(d);
         if(isFinite(ft)&&ft>0){const a=TR.scalePts[0],b=TR.scalePts[1];TR.pxPerFt=Math.hypot(a[0]-b[0],a[1]-b[1])/ft;status(`Scale set: ${TR.pxPerFt.toFixed(2)} px/ft. Now “2 · Trace lot”.`);}
-        else{TR.scalePts=[];status("Invalid distance — Set scale again.");}}
+        else{TR.scalePts=[];status("Invalid distance. Set scale again.");}render();});}
       render();
     } else if(TR.mode==="trace"){TR.verts.push([pt.ix,pt.iy]);render();}}
 
@@ -1261,7 +1639,16 @@ function applyTrace(){
   compute();
 }
 
-if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+$("openTop").addEventListener("click",loadProject);
+document.addEventListener("click",e=>{const h=e.target.closest(".hint[title]");if(h){e.preventDefault();toast(h.title,7000);}});
+$("goIn").onclick=()=>$("top").scrollIntoView({behavior:"smooth"});$("goOut").onclick=()=>$("resultsWrap").scrollIntoView({behavior:"smooth"});$("goPr").onclick=loadProject;
+document.querySelector("#top").addEventListener("input",keepDraft);
+{const boot=d=>{const k=d&&d.s?d:ls.get("zec_draft");if(k&&k.s){try{applySnap(k.s);current=k.n||"";}catch(e){}}};
+ try{window.claude?.hot?.snapshot?.(()=>({s:snap(),n:current}));}catch(e){}
+ if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);}
+
+/* Offline: save the whole app on the device, and ask the browser not to clear saved projects. */
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.storage?.persist?.().catch(()=>{});});}
 </script>
-</body>
-</html>
+
+</body></html>

@@ -1,7 +1,7 @@
 {
   "name": "Zoning Envelope Calculator — Banji Awosika Architect P.C.",
   "short_name": "Zoning Envelope",
-  "description": "NYC maximum buildable envelope for new buildings, from lot data and zoning district.",
+  "description": "NYC maximum buildable envelope for new buildings and alterations, from lot data and zoning district.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
