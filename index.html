@@ -8,10 +8,16 @@
 <meta name="theme-color" content="#16202b" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icon-192.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
+  @font-face{font-family:"Saira Condensed";font-weight:500;font-style:normal;font-display:swap;src:url("vendor/fonts/saira-condensed-latin-500-normal.woff2") format("woff2")}
+  @font-face{font-family:"Saira Condensed";font-weight:600;font-style:normal;font-display:swap;src:url("vendor/fonts/saira-condensed-latin-600-normal.woff2") format("woff2")}
+  @font-face{font-family:"Saira Condensed";font-weight:700;font-style:normal;font-display:swap;src:url("vendor/fonts/saira-condensed-latin-700-normal.woff2") format("woff2")}
+  @font-face{font-family:"Inter";font-weight:400;font-style:normal;font-display:swap;src:url("vendor/fonts/inter-latin-400-normal.woff2") format("woff2")}
+  @font-face{font-family:"Inter";font-weight:500;font-style:normal;font-display:swap;src:url("vendor/fonts/inter-latin-500-normal.woff2") format("woff2")}
+  @font-face{font-family:"Inter";font-weight:600;font-style:normal;font-display:swap;src:url("vendor/fonts/inter-latin-600-normal.woff2") format("woff2")}
+  @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:swap;src:url("vendor/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2")}
+  @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:swap;src:url("vendor/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2")}
+  @font-face{font-family:"IBM Plex Mono";font-weight:600;font-style:normal;font-display:swap;src:url("vendor/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2")}
   :root{
     --paper:#f6f5f0;--sheet:#fff;--ink:#16202b;--ink-soft:#46535f;
     --line:#cfd6dc;--line-soft:#e4e8ec;--blue:#1f4e79;--blue-soft:#eaf0f6;
@@ -1104,8 +1110,8 @@ function ensurePdfJs(){
   if(window._pdfjsLoading) return window._pdfjsLoading;
   window._pdfjsLoading=new Promise((res,rej)=>{
     const s=document.createElement("script");
-    s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-    s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}catch(e){}res();};
+    s.src="vendor/pdfjs/pdf.min.js";
+    s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdfjs/pdf.worker.min.js";}catch(e){}res();};
     s.onerror=()=>rej(new Error("pdfjs failed to load"));
     document.head.appendChild(s);
   });
@@ -1115,7 +1121,7 @@ function loadFileAsImage(file){
   return new Promise((res,rej)=>{
     const isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
     if(isPdf){
-      ensurePdfJs().then(()=>file.arrayBuffer()).then(buf=>window.pdfjsLib.getDocument({data:buf}).promise)
+      ensurePdfJs().then(()=>file.arrayBuffer()).then(buf=>window.pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise)
         .then(pdf=>pdf.getPage(1)).then(page=>{
           const vp=page.getViewport({scale:2.5});
           const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
@@ -1130,7 +1136,7 @@ $("planImg").addEventListener("change",e=>{
   const f=e.target.files&&e.target.files[0]; if(!f)return;
   const host=$("traceHost"); if(host&&S.boundaryMode==="trace")host.textContent="Loading…";
   loadFileAsImage(f).then(url=>{window._planImgURL=url;if(S.boundaryMode==="trace")buildTrace();compute();})
-    .catch(()=>{if(host)host.textContent="Could not load that file. A PDF needs an internet connection the first time (to fetch the PDF reader).";});
+    .catch(()=>{if(host)host.textContent="Could not load that file. Try another PDF or an image.";});
 });
 
 /* ---------- click-to-trace (beta) ---------- */
